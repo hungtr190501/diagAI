@@ -1,6 +1,9 @@
 /**
  * @format
  */
+// Buffer polyfill required by jpeg-js for offline ONNX image preprocessing
+global.Buffer = global.Buffer || require('buffer').Buffer;
+
 import {
   AppRegistry,
   Image,

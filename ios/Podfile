@@ -87,6 +87,17 @@ target 'SkinCheck' do
     )
     __apply_Xcode_12_5_M1_post_install_workaround(installer)
     installer.pods_project.targets.each do |target|
+      if target.name == 'Yoga'
+        target.build_configurations.each do |config|
+          warning_flags = config.build_settings['WARNING_CFLAGS'] || ['$(inherited)']
+          warning_flags = [warning_flags] unless warning_flags.is_a?(Array)
+          unless warning_flags.include?('-Wno-deprecated-literal-operator')
+            warning_flags << '-Wno-deprecated-literal-operator'
+          end
+          config.build_settings['WARNING_CFLAGS'] = warning_flags
+        end
+      end
+
       if target.name == 'Flipper'
         file_path = 'Pods/Flipper/xplat/Flipper/FlipperTransportTypes.h'
         contents = File.read(file_path)

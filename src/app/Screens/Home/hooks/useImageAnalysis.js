@@ -1,12 +1,22 @@
 import React from 'react';
 import {Alert} from 'react-native';
-import diseaseTranslations from '../diseaseTranslations.json';
-
-const API_URL = 'http://diagai.csctech.vn/api/inference';
+import {AIModelService} from '../../../../ai/AIModelService';
+import {preprocessImage} from '../../../../ai/ImagePreprocessor';
+import {parseModelOutput} from '../../../../ai/PredictionParser';
 
 export const useImageAnalysis = () => {
   const [analyzing, setAnalyzing] = React.useState(false);
   const [analysisResult, setAnalysisResult] = React.useState(null);
+  // modelReady reflects whether the session is loaded (initialized in Splash)
+  const [modelReady, setModelReady] = React.useState(AIModelService.isReady());
+
+  React.useEffect(() => {
+    if (!AIModelService.isReady()) {
+      AIModelService.initialize()
+        .then(() => setModelReady(true))
+        .catch(console.error);
+    }
+  }, []);
 
   const analyzeImage = async (imageData, onSuccess, language = 'vi') => {
     if (!imageData) return;
@@ -14,73 +24,39 @@ export const useImageAnalysis = () => {
     setAnalyzing(true);
 
     try {
-      // Prepare form data
-      const formData = new FormData();
-      formData.append('image', {
-        uri: imageData.uri,
-        type: imageData.type || 'image/jpeg',
-        name: imageData.fileName || 'image.jpg',
-      });
+      console.log('[Analysis] Step 1: initializing model...');
+      await AIModelService.initialize();
 
-      // Call API
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      console.log('[Analysis] Step 2: preprocessing image:', imageData.uri);
+      const tensor = await preprocessImage(
+        imageData.uri,
+        AIModelService.inputHeight,
+        AIModelService.inputWidth,
+      );
+      console.log('[Analysis] Step 3: tensor shape:', tensor.dims, 'type:', tensor.type);
 
-      const data = await response.json();
-      console.log('API Response:', JSON.stringify(data, null, 2));
+      console.log('[Analysis] Step 4: running inference...');
+      const outputData = await AIModelService.predict(tensor);
+      console.log('[Analysis] Step 5: output length:', outputData.length, 'sample:', Array.from(outputData.slice(0, 4)).map(v => v.toFixed(4)));
 
-      if (data.result && data.result.success && data.result.predictions) {
-        // Get top prediction
-        const topPrediction = data.result.predictions[0];
-        const topDiseaseLabel = topPrediction.label;
-        const topConfidence = Math.round(topPrediction.confidence * 100);
+      const result = parseModelOutput(outputData, AIModelService.classLabels, language);
+      console.log('[Analysis] Result:', result.diagnosis, result.confidence + '%');
+      console.log('[Analysis] All predictions:', result.predictions.map(p => p.originalLabel + ':' + p.confidence + '%').join(', '));
 
-        console.log('Top disease label:', topDiseaseLabel);
-        console.log('Language:', language);
-        console.log('Translation:', diseaseTranslations[topDiseaseLabel]);
+      setAnalysisResult(result);
 
-        // Get translation for top disease name
-        const topTranslatedName = diseaseTranslations[topDiseaseLabel]?.[language] || topDiseaseLabel;
-        console.log('Translated name:', topTranslatedName);
-
-        // Translate all predictions
-        const translatedPredictions = data.result.predictions.map(pred => {
-          const translated = diseaseTranslations[pred.label]?.[language] || pred.label;
-          console.log(`Translating ${pred.label} to ${translated}`);
-          return {
-            label: translated,
-            originalLabel: pred.label,
-            confidence: Math.round(pred.confidence * 100),
-          };
-        });
-
-        const result = {
-          diagnosis: topTranslatedName,
-          originalDiagnosis: topDiseaseLabel, // Store original label for re-translation
-          confidence: topConfidence,
-          predictions: translatedPredictions, // All predictions with translations
-          originalPredictions: data.result.predictions, // Store original for re-translation
-        };
-
-        setAnalysisResult(result);
-        
-        if (onSuccess) {
-          onSuccess(result);
-        }
-      } else {
-        throw new Error('Invalid API response');
+      if (onSuccess) {
+        onSuccess(result);
       }
     } catch (error) {
-      console.error('Analysis error:', error);
-      const errorMessage = language === 'vi' 
-        ? 'Không thể phân tích hình ảnh. Vui lòng thử lại.'
-        : 'Unable to analyze image. Please try again.';
-      Alert.alert(language === 'vi' ? 'Lỗi' : 'Error', errorMessage);
+      console.error('[useImageAnalysis] ERROR at step:', error?.message || error);
+      console.error('[useImageAnalysis] Stack:', error?.stack);
+      Alert.alert(
+        language === 'vi' ? 'Lỗi' : 'Error',
+        language === 'vi'
+          ? 'Không thể phân tích hình ảnh. Vui lòng thử lại.'
+          : 'Unable to analyze image. Please try again.',
+      );
     } finally {
       setAnalyzing(false);
     }
@@ -93,6 +69,7 @@ export const useImageAnalysis = () => {
   return {
     analyzing,
     analysisResult,
+    modelReady,
     analyzeImage,
     resetAnalysis,
   };

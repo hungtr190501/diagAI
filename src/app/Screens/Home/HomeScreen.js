@@ -1,4 +1,4 @@
-import {StatusBar, ScrollView, View} from 'react-native';
+import {StatusBar, ScrollView, View, Text, ActivityIndicator, StyleSheet} from 'react-native';
 import React from 'react';
 import {
   SafeAreaView,
@@ -39,7 +39,7 @@ const HomeScreen = ({route}) => {
   // Custom hooks
   const {history, addToHistory, clearHistory, deleteHistoryItem} = useHistory();
   const {openCamera, openGallery} = useImagePicker();
-  const {analyzing, analysisResult, analyzeImage, resetAnalysis} =
+  const {analyzing, analysisResult, modelReady, analyzeImage, resetAnalysis} =
     useImageAnalysis();
 
   // Open image viewer
@@ -159,6 +159,23 @@ const HomeScreen = ({route}) => {
         onLanguagePress={changeLanguage}
       />
 
+      {/* Subtle banner while ONNX model loads in background */}
+      {!modelReady && (
+        <View style={homeScreenStyles.modelLoadingBanner}>
+          <ActivityIndicator size="small" color="#fff" style={{marginRight: 8}} />
+          <View>
+            <Text style={homeScreenStyles.modelLoadingText}>
+              {language === 'vi' ? 'Đang tải mô hình AI...' : 'Loading AI model...'}
+            </Text>
+            <Text style={homeScreenStyles.modelLoadingSubtext}>
+              {language === 'vi'
+                ? 'Chạy hoàn toàn trên thiết bị · Không dùng mạng · Offline'
+                : 'Runs on-device · No internet · Offline'}
+            </Text>
+          </View>
+        </View>
+      )}
+
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.contentContainer}
@@ -176,7 +193,7 @@ const HomeScreen = ({route}) => {
         )}
 
         {/* Analysis Loading */}
-        {analyzing && <AnalysisLoading language={language} />}
+        {analyzing && <AnalysisLoading language={language} modelReady={modelReady} />}
 
         {/* Analysis Result */}
         {analysisResult && selectedImage && (
@@ -226,3 +243,23 @@ const HomeScreen = ({route}) => {
 };
 
 export default HomeScreen;
+
+const homeScreenStyles = StyleSheet.create({
+  modelLoadingBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1565C0',
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+  },
+  modelLoadingText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  modelLoadingSubtext: {
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 11,
+    marginTop: 1,
+  },
+});

@@ -71,3 +71,7 @@ index.android.bundle.zip
 index.ios.bundle.zip
 ios/main.jsbundle.zip
 ios/sourcemap.zip
+# AI model files (large binary, not for git)
+*.gguf
+*.onnx
+ios/labels.json

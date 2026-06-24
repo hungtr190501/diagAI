@@ -1,0 +1,12 @@
+diff --git a/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/PickerPackage.java b/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/PickerPackage.java
+index fbc1c2d..f544b5f 100644
+--- a/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/PickerPackage.java
++++ b/node_modules/react-native-image-crop-picker/android/src/main/java/com/reactnative/ivpusic/imagepicker/PickerPackage.java
+@@ -55,6 +55,7 @@ public class PickerPackage extends TurboReactPackage {
+                             false,
+                             false,
+                             false,
++                            false,
+                             isTurboModule
+                     ));
+             return moduleInfos;

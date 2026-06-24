@@ -14,9 +14,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Feather';
 import ProfileScreen from './ProfileScreen';
 import HomeScreen from './HomeScreen';
+import TuyenTruyenScreen from './TuyenTruyenScreen';
+import ConsultScreen from '../Consult/ConsultScreen';
 import Global from '../../LocalData/Global';
-// import DemoScreen from './Demo';
-import DemoScreen from '../DemoScreen/DemoScreen';
 
 const AnimatedTabIcon = ({focused, icon, label, image}) => {
   const isAndroid = Platform.OS === 'android';
@@ -219,55 +219,63 @@ export default function TabNavigation() {
           route.name === 'BottomTabNavigator' ? {display: 'none'} : undefined,
       })}>
       <Tab.Screen
-        name="Home"
+        name="Tuyên truyền"
+        component={TuyenTruyenScreen}
+        options={{
+          tabBarLabel: 'Tuyên truyền',
+          tabBarIcon: ({focused}) => (
+            <AnimatedTabIcon
+              focused={focused}
+              icon={'book-open'}
+              label={'Tuyên truyền'}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Chuẩn đoán"
         component={HomeScreen}
         initialParams={{data: []}}
         options={{
-          tabBarLabel: 'Trang chủ',
+          tabBarLabel: 'Chuẩn đoán',
           tabBarIcon: ({focused}) => (
             <AnimatedTabIcon
               focused={focused}
-              icon={'home'}
-              label={'Trang chủ'}
+              icon={'activity'}
+              label={'Chuẩn đoán'}
             />
           ),
         }}
       />
+
       <Tab.Screen
-        name="Đóng góp"
-        component={HomeScreen}
-        initialParams={{data: {DongGop: true}}}
+        name="Tư vấn"
+        component={ConsultScreen}
         options={{
-          tabBarLabel: 'Đóng góp',
+          tabBarLabel: 'Tư vấn',
           tabBarIcon: ({focused}) => (
             <AnimatedTabIcon
               focused={focused}
-              icon={'heart'}
-              label={'Đóng góp'}
+              icon={'message-circle'}
+              label={'Tư vấn'}
             />
           ),
         }}
       />
       <Tab.Screen
-        name="ProfileScreen"
+        name="Thông tin"
         component={ProfileScreen}
         options={{
           tabBarLabel: 'Thông tin',
           tabBarIcon: ({focused}) => (
-            <AnimatedTabIcon focused={focused} icon="info" label="Thông tin" />
+            <AnimatedTabIcon
+              focused={focused}
+              icon={'info'}
+              label={'Thông tin'}
+            />
           ),
         }}
       />
-      {/* <Tab.Screen
-        name="Demo"
-        component={DemoScreen}
-        options={{
-          tabBarLabel: 'Thông tin',
-          tabBarIcon: ({focused}) => (
-            <AnimatedTabIcon focused={focused} icon="info" label="Thông tin" />
-          ),
-        }}
-      /> */}
     </Tab.Navigator>
   );
 }

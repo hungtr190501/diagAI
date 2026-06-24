@@ -99,6 +99,11 @@ android {
             }
         }
     }
+    // Prevent ONNX model file from being compressed in the APK (required by ONNX Runtime)
+    aaptOptions {
+        noCompress "ort", "onnx", "gguf"
+    }
+
     buildTypes {
         debug {
             signingConfig signingConfigs.debug

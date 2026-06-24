@@ -193,11 +193,17 @@ PODS:
   - libwebp/sharpyuv (1.5.0)
   - libwebp/webp (1.5.0):
     - libwebp/sharpyuv
+  - llama-rn (0.9.7):
+    - React-Core
   - nanopb (2.30909.1):
     - nanopb/decode (= 2.30909.1)
     - nanopb/encode (= 2.30909.1)
   - nanopb/decode (2.30909.1)
   - nanopb/encode (2.30909.1)
+  - onnxruntime-c (1.27.0)
+  - onnxruntime-react-native (1.18.0):
+    - onnxruntime-c
+    - React-Core
   - OpenSSL-Universal (1.1.1100)
   - PromisesObjC (2.4.0)
   - RCT-Folly (2021.07.22.00):
@@ -484,6 +490,8 @@ PODS:
   - react-native-image-picker (7.1.2):
     - RCT-Folly (= 2021.07.22.00)
     - React-Core
+  - react-native-image-resizer (3.0.11):
+    - React-Core
   - react-native-maps (1.14.0):
     - React-Core
   - react-native-netinfo (9.5.0):
@@ -700,6 +708,8 @@ PODS:
     - SDWebImage/Core (~> 5.10)
   - SocketRocket (0.6.1)
   - SSZipArchive (2.4.3)
+  - TextToSpeech (4.1.1):
+    - React-Core
   - TOCropViewController (2.8.0)
   - Yoga (1.14.0)
   - YogaKit (1.18.1):
@@ -737,6 +747,8 @@ DEPENDENCIES:
   - GoogleAppMeasurement
   - GoogleDataTransport
   - GoogleUtilities
+  - llama-rn (from `../node_modules/llama.rn`)
+  - onnxruntime-react-native (from `../node_modules/onnxruntime-react-native`)
   - OpenSSL-Universal (= 1.1.1100)
   - RCT-Folly (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCTRequired (from `../node_modules/react-native/Libraries/RCTRequired`)
@@ -760,6 +772,7 @@ DEPENDENCIES:
   - react-native-document-picker (from `../node_modules/react-native-document-picker`)
   - "react-native-geolocation (from `../node_modules/@react-native-community/geolocation`)"
   - react-native-image-picker (from `../node_modules/react-native-image-picker`)
+  - "react-native-image-resizer (from `../node_modules/@bam.tech/react-native-image-resizer`)"
   - react-native-maps (from `../node_modules/react-native-maps`)
   - "react-native-netinfo (from `../node_modules/@react-native-community/netinfo`)"
   - react-native-ota-hot-update (from `../node_modules/react-native-ota-hot-update`)
@@ -802,6 +815,7 @@ DEPENDENCIES:
   - RNSharedElement (from `../node_modules/react-native-shared-element`)
   - RNSVG (from `../node_modules/react-native-svg`)
   - RNVectorIcons (from `../node_modules/react-native-vector-icons`)
+  - TextToSpeech (from `../node_modules/react-native-tts`)
   - Yoga (from `../node_modules/react-native/ReactCommon/yoga`)
 
 SPEC REPOS:
@@ -832,6 +846,7 @@ SPEC REPOS:
     - libevent
     - libwebp
     - nanopb
+    - onnxruntime-c
     - OpenSSL-Universal
     - PromisesObjC
     - RecaptchaInterop
@@ -855,6 +870,10 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native/React/FBReactNativeSpec"
   glog:
     :podspec: "../node_modules/react-native/third-party-podspecs/glog.podspec"
+  llama-rn:
+    :path: "../node_modules/llama.rn"
+  onnxruntime-react-native:
+    :path: "../node_modules/onnxruntime-react-native"
   RCT-Folly:
     :podspec: "../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec"
   RCTRequired:
@@ -895,6 +914,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-native-community/geolocation"
   react-native-image-picker:
     :path: "../node_modules/react-native-image-picker"
+  react-native-image-resizer:
+    :path: "../node_modules/@bam.tech/react-native-image-resizer"
   react-native-maps:
     :path: "../node_modules/react-native-maps"
   react-native-netinfo:
@@ -979,6 +1000,8 @@ EXTERNAL SOURCES:
     :path: "../node_modules/react-native-svg"
   RNVectorIcons:
     :path: "../node_modules/react-native-vector-icons"
+  TextToSpeech:
+    :path: "../node_modules/react-native-tts"
   Yoga:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
@@ -1014,7 +1037,10 @@ SPEC CHECKSUMS:
   GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
   libevent: 4049cae6c81cdb3654a443be001fb9bdceff7913
   libwebp: 02b23773aedb6ff1fd38cec7a77b81414c6842a8
+  llama-rn: 06cde517e9161f7957c5f0ee2ed6cd9bb9ba0abe
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
+  onnxruntime-c: 412ab51682e622e3d77ddc9176aa92517d171820
+  onnxruntime-react-native: 4f14120958c1448e8b58f89a1a071416d6b17fe9
   OpenSSL-Universal: ebc357f1e6bc71fa463ccb2fe676756aff50e88c
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RCT-Folly: 8dc08ca5a393b48b1c523ab6220dfdcc0fe000ad
@@ -1037,6 +1063,7 @@ SPEC CHECKSUMS:
   react-native-document-picker: c586098a24ae21bd44b1bd601e403c2b32854f38
   react-native-geolocation: 9e89c8dbec96c6671da28da6c20f13a0a2a1785f
   react-native-image-picker: f02b573847436881b851f74b7afbf26a0b0107aa
+  react-native-image-resizer: 24c5d06fae2176dc0caed4b6396e02befb44064a
   react-native-maps: deb2adbdf309b622f15055b72b8742054929c740
   react-native-netinfo: 26560022f28c06d8ef00a9ff1e03beefbbb60c2d
   react-native-ota-hot-update: f953a5ce54138cd52b332d8b509933629ae8ce68
@@ -1084,10 +1111,11 @@ SPEC CHECKSUMS:
   SDWebImageWebPCoder: 908b83b6adda48effe7667cd2b7f78c897e5111d
   SocketRocket: f32cd54efbe0f095c4d7594881e52619cfe80b17
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
+  TextToSpeech: 89b239221ec378d213af422d14789a729705360b
   TOCropViewController: 797deaf39c90e6e9ddd848d88817f6b9a8a09888
   Yoga: eddf2bbe4a896454c248a8f23b4355891eb720a6
   YogaKit: f782866e155069a2cca2517aafea43200b01fd5a
 
-PODFILE CHECKSUM: 0f9c9cafd8f230fe3484b56866c2e4ab0a315b9d
+PODFILE CHECKSUM: 443cceb22809d27ce5980ed5329a2d71c3553f2f
 
 COCOAPODS: 1.16.2
