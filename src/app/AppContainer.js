@@ -14,6 +14,8 @@ import ProfileScreen from './Screens/Home/ProfileScreen';
 import LoginScreen from './Screens/Login/LoginScreen';
 import WebViewDungChung from './Screens/WebViewDungChung/WebViewDungChung';
 import DemoScreen from './Screens/Home/Demo';
+import ModelManagerScreen from './Screens/Consult/ModelManagerScreen';
+import SessionListScreen from './Screens/Consult/SessionListScreen';
 
 const AppContainer = () => {
   const [visible, setVisible] = React.useState(false);
@@ -50,6 +52,16 @@ const AppContainer = () => {
         <MainStack.Screen
           name="DemoScreen"
           component={DemoScreen}
+          options={{headerShown: false}}
+        />
+        <MainStack.Screen
+          name="ModelManagerScreen"
+          component={ModelManagerScreen}
+          options={{headerShown: false}}
+        />
+        <MainStack.Screen
+          name="SessionListScreen"
+          component={SessionListScreen}
           options={{headerShown: false}}
         />
       </MainStack.Navigator>

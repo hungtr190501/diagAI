@@ -3,7 +3,7 @@
 set -e
 
 # === CONFIG ===
-ACCESS_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzc2MTc4Mjk5LCJleHAiOjE3Nzg3NzAyOTl9.HNf2EejfG-r-9JrsIGwu5-CrWk2hROiyYbsDf8jOVco"
+ACCESS_TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzgyMjk5OTY4LCJleHAiOjE3ODQ4OTE5Njh9.6MIDZUKu3jyBRkvaQ7QI534WyahIFbR3mla1C4PnJp8"
 UPLOAD_URL="https://ota-update.csctech.vn/upload"
 PUBLISH_URL="https://ota-update.csctech.vn/content-manager/collection-types/api::android.android/uge6c68atudz2hdh9ibpsi9h/actions/publish"
 NOTE="Diag AI"

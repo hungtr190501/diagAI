@@ -1,4 +1,4 @@
-import {StyleSheet, View, ImageBackground, Animated} from 'react-native';
+import {StyleSheet, View, ImageBackground, Animated, Platform} from 'react-native';
 import React, {useEffect, useRef} from 'react';
 import {MAX_W} from '../../Common/GlobalStyles';
 import {AIModelService} from '../../../ai/AIModelService';
@@ -9,8 +9,11 @@ const Splash = ({setVisible}) => {
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    // Kick off model loading in the background — don't wait for it
-    AIModelService.initialize().catch(console.error);
+    // iOS: preload ONNX during splash (fast enough). Android: defer to HomeScreen
+    // to avoid competing with UI render on first launch (copyFileAssets is heavy).
+    if (Platform.OS === 'ios') {
+      AIModelService.initialize().catch(console.error);
+    }
 
     // Animate progress bar for visual feedback
     Animated.timing(progress, {

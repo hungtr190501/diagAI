@@ -1,8 +1,5 @@
 import {initLlama} from 'llama.rn';
-import RNFS from 'react-native-fs';
 import {Platform} from 'react-native';
-
-const MODEL_FILENAME = 'qwen3-1.7b-instruct-q4_k_m.gguf';
 
 export const STOP_WORDS = [
   '</s>',
@@ -20,60 +17,92 @@ class LlamaServiceClass {
   constructor() {
     this.context = null;
     this.initializing = null;
+    this.currentModelPath = null;
+    this.usingGpu = false;
   }
 
   isReady() {
     return this.context !== null;
   }
 
-  async initialize(onStatus) {
-    if (this.context) return;
+  isReadyFor(modelPath) {
+    return this.context !== null && this.currentModelPath === modelPath;
+  }
+
+  /**
+   * @param {string} modelPath  full file:// path to the .gguf model
+   * @param {function} onStatus ('load') => void
+   */
+  /**
+   * @param {string} modelPath
+   * @param {function} onStatus
+   * @param {object[]} warmupMessages  exact messages array used in real completions (for KV cache)
+   */
+  async initialize(modelPath, onStatus, warmupMessages) {
+    if (!modelPath) throw new Error('[Llama] No model path provided');
+    if (this.isReadyFor(modelPath)) return;
+
+    if (this.context) await this.release();
+
     if (this.initializing) return this.initializing;
 
-    this.initializing = this._doInit(onStatus).finally(() => {
+    this.initializing = this._doInit(modelPath, onStatus, warmupMessages).finally(() => {
       this.initializing = null;
     });
 
     return this.initializing;
   }
 
-  async _doInit(onStatus) {
-    onStatus?.('copy');
-    const modelPath = await this._ensureModelFile();
-
+  async _doInit(modelPath, onStatus, warmupMessages) {
     onStatus?.('load');
-    console.log('[Llama] Loading context:', modelPath);
+    console.log('[Llama] Loading:', modelPath);
     const t0 = Date.now();
 
-    this.context = await initLlama({
+    const isIOS = Platform.OS === 'ios';
+    const baseConfig = {
       model: modelPath,
       use_mlock: false,
       use_mmap: true,
       n_ctx: 1024,
-      n_threads: 4,
-      n_batch: 128,
-    });
+      n_threads: isIOS ? 6 : 4,
+      n_batch: isIOS ? 512 : 128,
+      n_gpu_layers: 99, // Metal on iOS; Vulkan on Android if supported
+    };
 
+    try {
+      this.context = await initLlama(baseConfig);
+      this.usingGpu = true;
+      console.log('[Llama] GPU init success');
+    } catch (gpuErr) {
+      if (isIOS) throw gpuErr; // Metal should always work on iOS device
+      console.warn('[Llama] GPU unavailable, falling back to CPU:', gpuErr?.message);
+      this.context = await initLlama({
+        ...baseConfig,
+        n_gpu_layers: 0,
+        n_threads: 6,   // more threads → faster prefill on big-core Android CPUs
+        n_batch: 256,   // larger batch → fewer decode iterations
+      });
+      this.usingGpu = false;
+      console.log('[Llama] CPU mode: threads=6 batch=256');
+    }
+
+    this.currentModelPath = modelPath;
     console.log('[Llama] Ready in', Date.now() - t0, 'ms');
-  }
 
-  async _ensureModelFile() {
-    if (Platform.OS === 'ios') {
-      return `file://${RNFS.MainBundlePath}/${MODEL_FILENAME}`;
-    }
-
-    const destPath = `${RNFS.DocumentDirectoryPath}/${MODEL_FILENAME}`;
-    const exists = await RNFS.exists(destPath);
-
-    if (!exists) {
-      console.log('[Llama] Copying model from assets...');
-      await RNFS.copyFileAssets(MODEL_FILENAME, destPath);
-      console.log('[Llama] Copy done');
-    } else {
-      console.log('[Llama] Model cached:', destPath);
-    }
-
-    return `file://${destPath}`;
+    onStatus?.('warmup');
+    const msgs = warmupMessages ?? [{role: 'user', content: 'Xin chào'}];
+    try {
+      await this.context.completion(
+        {
+          messages: msgs.map(m => ({role: m.role, content: m.content})),
+          n_predict: 1,
+          temperature: 0.1,
+          stop: [...STOP_WORDS],
+        },
+        () => {},
+      );
+      console.log('[Llama] Warm-up done');
+    } catch (_) {}
   }
 
   async complete(messages, onToken) {
@@ -81,12 +110,11 @@ class LlamaServiceClass {
 
     return this.context.completion(
       {
-        messages,
-        n_predict: 512,
+        messages: messages.map(m => ({role: m.role, content: m.content})),
+        n_predict: this.usingGpu ? 512 : 200, // cap Android CPU at 200 tokens (matches system prompt)
         temperature: 0.7,
         top_p: 0.9,
-        stop: STOP_WORDS,
-        chat_template_kwargs: {enable_thinking: 'false'},
+        stop: [...STOP_WORDS],
       },
       data => {
         if (onToken) onToken(data.token);
@@ -104,6 +132,8 @@ class LlamaServiceClass {
     if (this.context) {
       await this.context.release();
       this.context = null;
+      this.currentModelPath = null;
+      this.usingGpu = false;
     }
   }
 }
