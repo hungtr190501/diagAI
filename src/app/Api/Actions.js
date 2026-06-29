@@ -91,43 +91,6 @@ export const guestLogin = async (username = 'guest', password = '1q2w3E*') => {
   }
 };
 
-export const getDanhSachTauChay = async () => {
-  const params = {};
-  try {
-    const res = await getApi(Global.apiTauCa + 'api/app/tauCaDangKy', params);
-    return res.data;
-  } catch (err) {
-    console.log(Global.apiTauCa + 'api/app/tauCaDangKy', err);
-  }
-};
-
-export const loginTauCa = async () => {
-  console.log('========|Tau Ca Login|=========');
-  const iv = Utilities.generateIV();
-  try {
-    const result = await post(
-      Global.apiTauCa + 'api/TokenAuth/Authenticate',
-      {
-        userName: 'pmnongnghiep',
-        password: Utilities.encrypt('1q2w3E*', iv),
-      },
-      {iv},
-    );
-    console.log('========|Tau Ca Login|=========', result);
-    if (result.status == 200) {
-      Global.StaticTokenTauCa = result.data.result.accessToken;
-      // StaticTokenTauCa.setToken(result.data.result.accessToken);
-      // console.log(result.data.result.accessToken)
-      return result.data.result.accessToken;
-    }
-    return null;
-  } catch (error) {
-    console.log('========|Tau Ca Login|=========');
-
-    console.log(error);
-    return null;
-  }
-};
 
 export const getAppInfo = async () => {
   try {

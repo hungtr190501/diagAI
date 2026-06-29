@@ -228,32 +228,8 @@ export default class Utilities {
   static async sendMessageErrorLog(message) {
     var token = '';
     var chat_id = '';
-    ma = 'TramTruyenThanh';
-    switch (ma) {
-      case 'HauGiangApp':
-        token = '1415393776:AAFrYmSo8MoMMOPmp0J2RDzrC2BSTw0b0A4';
-        chat_id = '-324786675';
-        break;
-      case 'CaMauAgri':
-        token = '1419566899:AAHfkfLY2zqohqmlpZadjzmLEahtK0pRldw';
-        chat_id = '-1001460605775';
-        break;
-      case 'CaMauG':
-        token = '1499445309:AAHgNVFeZofQeaBHLuRpLLxSMDm0eH5J19M';
-        chat_id = '-386115740';
-        break;
-      case 'TramTruyenThanh':
-        token = '1449879363:AAHU6e9RyNg2unPL8afv8ZKkfCmucR0wuro';
-        chat_id = '-491839053';
-        break;
-      case 'CongChungCaMau':
-        token = '1418676665:AAGZnktKV6Ovz9QtYzTAQmHYMA0ZbKMJvjQ';
-        chat_id = '';
-        break;
-
-      default:
-        break;
-    }
+    token = '';
+    chat_id = '';
 
     // !Global.PRODUCTION && console.log('ERROR============>', message);
     // if (Global.PRODUCTION) {

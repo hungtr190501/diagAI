@@ -1,5 +1,4 @@
 import {Image, StyleSheet, Text, View, ScrollView, Alert} from 'react-native';
-import PushNotificationButton from '../../Components/PushNotificationButton';
 import React, {useCallback, useState} from 'react';
 import Button from '../../Components/Button';
 import MultiSelect from '../../Components/MultiSelect';
@@ -191,9 +190,7 @@ const DemoScreen = () => {
       <ScrollView
         style={{flex: 1, backgroundColor: '#fff'}}
         contentContainerStyle={{padding: 16}}>
-        {/* Nút test push notification */}
-        <PushNotificationButton />
-        <Text style={styles.bigTitle}>Home Screen OTA!</Text>
+<Text style={styles.bigTitle}>Home Screen OTA!</Text>
 
         {/* Thanh tìm kiếm demo */}
         <CustomTextInput
