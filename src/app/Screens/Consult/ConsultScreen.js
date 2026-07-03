@@ -113,7 +113,7 @@ const WELCOME_MSG = {
   id: 'welcome',
   role: 'assistant',
   content:
-    'Xin chào! Tôi là **DiagAI**, trợ lý ảo chuyên về bệnh Tay Chân Miệng. Tôi có thể giúp bạn giải đáp thắc mắc về triệu chứng, cách chăm sóc và phòng ngừa cho bé. Bạn cần tôi hỗ trợ gì không?',
+    'Xin chào! Tôi là **DiagAI**, trợ lý ảo chuyên về bệnh Tay Chân Miệng. Tôi có thể giúp bạn giải đáp thắc mắc về triệu chứng, cách chăm sóc và phòng ngừa bệnh tay chân miệng cho bé. Bạn cần tôi hỗ trợ gì không?',
 };
 
 const EMPTY_RESPONSE_FALLBACK =
@@ -411,7 +411,9 @@ const ConsultScreen = () => {
       const safeResponse = strippedResponse || EMPTY_RESPONSE_FALLBACK;
 
       setMessages(prev =>
-        prev.map(m => (m.id === assistantId ? {...m, content: safeResponse} : m)),
+        prev.map(m =>
+          m.id === assistantId ? {...m, content: safeResponse} : m,
+        ),
       );
 
       conversationRef.current = [
@@ -498,9 +500,10 @@ const ConsultScreen = () => {
           </View>
           <View style={styles.headerText}>
             <Text style={styles.headerTitle} numberOfLines={1}>
-              {sessionTitle}
+              {/* {sessionTitle} */}
+              Trợ lý AI
             </Text>
-            <Text style={styles.headerSubtitle}>{headerSubtitle}</Text>
+            {/* <Text style={styles.headerSubtitle}>{headerSubtitle}</Text> */}
           </View>
           {messages.length > 0 && (
             <TouchableOpacity
@@ -515,11 +518,11 @@ const ConsultScreen = () => {
             onPress={() => navigation.navigate('SessionListScreen')}>
             <Icon name="clock" size={18} color="rgba(255,255,255,0.9)" />
           </TouchableOpacity>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.headerBtn}
             onPress={() => navigation.navigate('ModelManagerScreen')}>
             <Icon name="settings" size={18} color="rgba(255,255,255,0.9)" />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       </LinearGradient>
 
@@ -695,6 +698,16 @@ const ConsultScreen = () => {
             contentContainerStyle={styles.quickRepliesContent}>
             {[
               {
+                q: 'Bệnh tay chân miệng là gì?',
+                icon: 'shield-check-outline',
+                tone: 'teal',
+              },
+              {
+                q: 'Cách phòng chống bệnh tay chân miệng',
+                icon: 'shield-check-outline',
+                tone: 'coral',
+              },
+              {
                 q: 'Cách chăm sóc trẻ tại nhà?',
                 icon: 'shield-check-outline',
                 tone: 'teal',
@@ -799,7 +812,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerText: {flex: 1},
-  headerTitle: {fontSize: 15, fontWeight: '700', color: '#fff'},
+  headerTitle: {fontSize: 18, fontWeight: '700', color: '#fff'},
   headerSubtitle: {fontSize: 10, color: 'rgba(255,255,255,0.8)', marginTop: 1},
   headerBtn: {
     width: 32,

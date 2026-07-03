@@ -84,7 +84,7 @@ export default function ProfileScreen() {
               <View style={styles.authorInfo}>
                 <Text style={styles.authorName}>Trần Lê Bảo Hân</Text>
                 <Text style={styles.authorSchool}>
-                  Trường Phổ thông Năng khiếu, ĐHQG-HCM
+                  Trường Phổ thông Năng khiếu, ĐHQG-TP.HCM
                 </Text>
               </View>
             </View>
@@ -95,7 +95,7 @@ export default function ProfileScreen() {
               <View style={styles.authorInfo}>
                 <Text style={styles.authorName}>Cao Đặng Minh Thư</Text>
                 <Text style={styles.authorSchool}>
-                  Trường Phổ thông Năng khiếu, ĐHQG-HCM
+                  Trường Phổ thông Năng khiếu, ĐHQG-TP.HCM
                 </Text>
               </View>
             </View>
@@ -202,8 +202,8 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#95a5a6',
+    fontWeight: 'bold',
+    color: '#282a2a',
     letterSpacing: 0.5,
     marginBottom: 12,
   },

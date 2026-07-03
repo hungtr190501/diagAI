@@ -75,6 +75,11 @@ const AnimatedTabIcon = ({focused, icon, label, image}) => {
     }
   }, [focused]);
 
+  const backgroundColor = animatedValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['rgba(192, 215, 205, 0.14)', 'rgba(75, 199, 137, 0.14)'],
+  });
+
   const shadowOpacity = shadowAnimValue.interpolate({
     inputRange: [0, 1],
     outputRange: [0, 0.15],
@@ -90,24 +95,12 @@ const AnimatedTabIcon = ({focused, icon, label, image}) => {
     outputRange: [0, 4],
   });
 
-  const borderColor = animatedValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(49, 168, 111, 0)', 'rgba(49, 168, 111, 0.35)'],
-  });
-
-  const backgroundColor = animatedValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(49, 168, 111, 0)', 'rgba(75, 199, 137, 0.10)'],
-  });
-
   return (
     <Animated.View
       style={[
         styles.tabIconContainer,
         {
           backgroundColor,
-          borderWidth: focused ? 1 : 0,
-          borderColor,
           transform: [{translateY: translateYValue}, {scale: scaleValue}],
           ...(isAndroid
             ? {shadowOpacity: 0, shadowRadius: 0, elevation: 0}
@@ -313,6 +306,8 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 15,
     paddingBottom: Platform.OS === 'ios' ? 15 : 8,
     paddingTop: 8,
+    borderTopWidth: 0.5,
+    borderTopColor: 'rgba(0,0,0,0.05)',
   },
   tabBarContent: {
     flexDirection: 'row',

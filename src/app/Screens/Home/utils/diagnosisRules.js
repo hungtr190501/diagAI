@@ -1,27 +1,9 @@
-// Business rules that combine the symptoms the user selected with the AI
-// model's own prediction to decide what should actually be shown on the
-// result screen.
-//
-// selectedIndices: 0-based positions in diagnose.symptoms (locales.json)
-//   0 – Sốt >38.5°C
-//   1 – Hồng ban / bóng nước (RASH_BLISTER_INDEX)      <- đặc trưng
-//   2 – Ăn kém / chảy nước miếng
-//   3 – Sốt cao khó hạ, lừ đừ                          <- nguy hiểm
-//   4 – Giật mình, hốt hoảng                           <- nguy hiểm
-//   5 – Run chi, đi loạng choạng, nôn nhiều            <- nguy hiểm
-//   6 – Co giật, khó thở, tím tái                      <- nguy hiểm
-//
-// Rules:
-// - Index 1 (hồng ban/bóng nước) được chọn
-//     → mode 'clinic': TCM random 70-80%, bỏ qua kết quả model.
-// - Index 3-6 (nguy hiểm) được chọn + HFMD confidence model >= 70%
-//     → mode 'severe': TCM nặng, banner cảnh báo liên hệ y tế gấp.
-// - Index 3-6 + HFMD confidence model < 70%
-//     → mode 'danger-warning': theo kết quả model, thêm banner cảnh báo.
-// - Không có index nào trên
-//     → mode 'normal': hiện kết quả model bình thường.
+// Business rules for Home diagnosis screen.
+// selectedIndices are 0-based positions in diagnose.symptoms:
+// 1-based #2  => index 1
+// 1-based #4-#7 => indices 3,4,5,6
 
-export const RASH_BLISTER_INDEX = 1;
+export const SYMPTOM_2_INDEX = 1;
 const DANGER_INDICES = [3, 4, 5, 6];
 
 const HFMD_LABELS = [
@@ -32,6 +14,8 @@ const HFMD_LABELS = [
 
 const randomBetween = (min, max) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 const isHfmdLabel = label => !!label && HFMD_LABELS.includes(label);
 
@@ -63,52 +47,71 @@ export function getDiagnosisDecision({
     return null;
   }
 
-  const hasRashBlister = selectedIndices.includes(RASH_BLISTER_INDEX);
+  const hasSymptom2 = selectedIndices.includes(SYMPTOM_2_INDEX);
   const hasDangerSymptom = DANGER_INDICES.some(i =>
     selectedIndices.includes(i),
   );
 
   const hfmdLabel =
     language === 'vi' ? 'Bệnh tay chân miệng' : 'Hand, Foot and Mouth Disease';
-  const severeLabel =
+  const nonHfmdLabel =
     language === 'vi'
-      ? 'Bệnh tay chân miệng (mức độ nặng)'
-      : 'Hand, Foot and Mouth Disease (severe)';
+      ? 'Bệnh khác ngoài tay chân miệng'
+      : 'Disease other than Hand, Foot and Mouth Disease';
 
-  // Rule 1: Rash / blisters selected -> confident HFMD, skip the model.
-  if (hasRashBlister) {
+  const hfmdWithSymptomsText =
+    language === 'vi'
+      ? 'Xác định có khả năng là bệnh tay chân miệng, có triệu chứng đi kèm.'
+      : 'Likely Hand, Foot and Mouth Disease with accompanying symptoms.';
+
+  const nonHfmdWithSymptomsText =
+    language === 'vi'
+      ? 'Nghi ngờ bệnh khác ngoài tay chân miệng, nhưng có triệu chứng đi kèm cần theo dõi.'
+      : 'Likely a non-HFMD condition, but there are accompanying symptoms that need monitoring.';
+
+  // Rule A: check #2 only -> random HFMD 70-80.
+  if (hasSymptom2 && !hasDangerSymptom) {
     return {
-      mode: 'clinic',
+      mode: 'symptom-hfmd',
       diagnosis: hfmdLabel,
       confidence: randomBetween(70, 80),
+      bannerTone: 'info',
+      bannerText: hfmdWithSymptomsText,
       showPredictions: false,
     };
   }
 
-  // Rule 2 & 3: Danger symptoms selected -> depends on the model's HFMD confidence.
-  if (hasDangerSymptom) {
+  // Rule B: check #2 and any #4-#7 -> use model HFMD confidence threshold 70.
+  if (hasSymptom2 && hasDangerSymptom) {
     const hfmdConfidence = getHfmdConfidence(result);
     if (hfmdConfidence >= 70) {
       return {
-        mode: 'severe',
-        diagnosis: severeLabel,
-        confidence: hfmdConfidence,
-        showPredictions: true,
+        mode: 'symptom-hfmd',
+        diagnosis: hfmdLabel,
+        confidence: clamp(hfmdConfidence, 70, 80),
+        bannerTone: 'warning',
+        bannerText: hfmdWithSymptomsText,
+        showPredictions: false,
       };
     }
+
     return {
-      mode: 'danger-warning',
-      diagnosis: result.diagnosis,
+      mode: 'symptom-non-hfmd',
+      diagnosis: nonHfmdLabel,
       confidence: result.confidence,
-      showPredictions: true,
+      bannerTone: 'danger',
+      bannerText: nonHfmdWithSymptomsText,
+      showPredictions: false,
     };
   }
 
-  // Rule 4: Only mild symptoms (or none) -> plain model result.
+  // Other cases: keep model result.
   return {
     mode: 'normal',
     diagnosis: result.diagnosis,
     confidence: result.confidence,
+    bannerTone: null,
+    bannerText: null,
     showPredictions: true,
   };
 }

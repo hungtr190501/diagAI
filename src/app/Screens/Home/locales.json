@@ -67,7 +67,8 @@
       "feedbackThankYou": "Cảm ơn bạn đã đóng góp ý kiến",
       "correctionHandFootMouth": "Bệnh tay chân miệng",
       "correctionSkinDisease": "Bệnh da liễu ngoài tay chân miệng",
-      "correctionHealthy": "Khỏe mạnh"
+      "correctionHealthy": "Khỏe mạnh",
+      "sosText": "Triệu chứng đi kèm có dấu hiệu nguy hiểm, cần đưa trẻ đến cơ sở y tế gần nhất"
     },
     "history": {
       "title": "Lịch sử kiểm tra",
@@ -158,7 +159,8 @@
       "feedbackThankYou": "Thank you for your feedback",
       "correctionHandFootMouth": "Hand, Foot and Mouth Disease",
       "correctionSkinDisease": "Skin Disease (not Hand, Foot and Mouth)",
-      "correctionHealthy": "Healthy"
+      "correctionHealthy": "Healthy",
+      "sosText": "Accompanying symptoms show signs of danger, please take the child to the nearest medical facility"
     },
     "history": {
       "title": "Check History",

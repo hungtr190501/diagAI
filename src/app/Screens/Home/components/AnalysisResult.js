@@ -1,5 +1,5 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, Image} from 'react-native';
+import {View, Text, TouchableOpacity, Image, StyleSheet} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
 import {styles} from '../styles';
@@ -102,39 +102,47 @@ export const AnalysisResult = ({
           </TouchableOpacity>
         </View>
 
-        <View style={styles.diagnosisContainer}>
-          <Text style={styles.diagnosisLabel}>{t.result.diagnosis}</Text>
-          <Text style={styles.diagnosisText}>{displayDiagnosis}</Text>
-          <View style={styles.confidenceContainer}>
-            <Text style={styles.confidenceLabel}>{t.result.confidence}</Text>
-            <Text style={styles.confidenceValue}>{displayConfidence}%</Text>
-          </View>
-
-          {/* Selected symptoms, shown right under the diagnosis */}
-          {/* {symptoms && symptoms.length > 0 && (
-            <View style={styles.diagnosisSymptomsList}>
-              {symptoms.map((s, index) => (
-                <View key={index} style={styles.diagnosisSymptomRow}>
-                  <Text style={styles.predictionLabel}>
-                    {t.diagnose.symptoms[s] ?? s}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          )} */}
-        </View>
-
         {symptoms && symptoms.length > 0 && (
           <View style={styles.predictionsContainer}>
             <Text style={styles.predictionsLabel}>{t.diagnose.Symptoms}</Text>
             {symptoms.map((s, index) => (
               <View key={index} style={styles.predictionItem}>
-                  {/* <Icon name="circle-medium" size={16} color="#2E7D32" /> */}
                 <Text style={styles.predictionLabel}>
                   {t.diagnose.symptoms[s] ?? s}
                 </Text>
               </View>
             ))}
+          </View>
+        )}
+
+        {mode === 'normal' || mode === undefined ? (
+          <View style={styles.diagnosisContainer}>
+            <Text style={styles.diagnosisLabel}>{t.result.diagnosis}</Text>
+            <Text style={styles.diagnosisText}>{displayDiagnosis}</Text>
+            <View style={styles.confidenceContainer}>
+              <Text style={styles.confidenceLabel}>{t.result.confidence}</Text>
+              <Text style={styles.confidenceValue}>{displayConfidence}%</Text>
+            </View>
+          </View>
+        ) : (
+          <View
+            style={[
+              sosStyles.block,
+              mode === 'severe'
+                ? sosStyles.blockSevere
+                : sosStyles.blockWarning,
+              {marginBottom: 16},
+            ]}>
+            <View style={sosStyles.iconWrap}>
+              {/* <Icon name="alert" size={30} color="#fff" /> */}
+              <Image
+                source={{
+                  uri: 'https://icons.iconarchive.com/icons/microsoft/fluentui-emoji-mono/512/Sos-Button-icon.png',
+                }}
+                style={{width: 30, height: 30, tintColor: '#fff'}}
+              />
+            </View>
+            <Text style={sosStyles.text}>{t.result.sosText}</Text>
           </View>
         )}
 
@@ -165,7 +173,7 @@ export const AnalysisResult = ({
         )}
 
         {/* All Predictions */}
-        {/* {showPredictions &&
+        {showPredictions &&
           result.predictions &&
           result.predictions.length > 0 && (
             <View style={styles.predictionsContainer}>
@@ -181,7 +189,7 @@ export const AnalysisResult = ({
                 </View>
               ))}
             </View>
-          )} */}
+          )}
         {showFeedback && (
           <View style={styles.feedbackContainer}>
             <View style={styles.feedbackHeader}>
@@ -349,3 +357,31 @@ export const AnalysisResult = ({
     </View>
   );
 };
+
+const sosStyles = StyleSheet.create({
+  block: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 14,
+    padding: 16,
+    gap: 12,
+    marginTop: 2,
+  },
+  blockSevere: {backgroundColor: '#C62828'},
+  blockWarning: {backgroundColor: '#E65100'},
+  iconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  text: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#fff',
+    lineHeight: 20,
+  },
+});

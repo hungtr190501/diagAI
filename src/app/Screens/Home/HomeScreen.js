@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import React from 'react';
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import Icon from 'react-native-vector-icons/Feather';
 import {styles} from './styles';
 import {RootNavigation} from '../../Common/RootNavigation';
 import ImageViewer from '../../Components/ImageViewer';
@@ -51,8 +52,14 @@ const HomeScreen = ({route}) => {
   // Custom hooks
   const {history, addToHistory, clearHistory, deleteHistoryItem} = useHistory();
   const {openCamera, openGallery} = useImagePicker();
-  const {analyzing, analysisResult, modelReady, analyzeImage, resetAnalysis, setAnalysisResult} =
-    useImageAnalysis();
+  const {
+    analyzing,
+    analysisResult,
+    modelReady,
+    analyzeImage,
+    resetAnalysis,
+    setAnalysisResult,
+  } = useImageAnalysis();
 
   // Combine the chosen symptoms with the model's prediction to decide what
   // is actually shown on the result screen (severity, clinic suggestion...)
@@ -210,9 +217,21 @@ const HomeScreen = ({route}) => {
         {!analyzing && !analysisResult && (
           <>
             <View style={styles.diagSectionBlock}>
-              <Text style={styles.diagSectionTitle}>
-                {t.diagnose.photoTitle}
-              </Text>
+              <View style={homeScreenStyles.sectionTitleRow}>
+                <Icon
+                  name="camera"
+                  size={16}
+                  color="#216f67"
+                  style={homeScreenStyles.sectionTitleIcon}
+                />
+                <Text
+                  style={[
+                    styles.diagSectionTitle,
+                    homeScreenStyles.sectionTitleText,
+                  ]}>
+                  {t.diagnose.photoTitle}
+                </Text>
+              </View>
               <Text style={styles.diagSectionNote}>{t.diagnose.photoNote}</Text>
               <UploadPhotoSection
                 imageUri={selectedImage?.uri}
@@ -226,9 +245,21 @@ const HomeScreen = ({route}) => {
             </View>
 
             <View style={styles.diagSectionBlock}>
-              <Text style={styles.diagSectionTitle}>
-                {t.diagnose.symptomTitle}
-              </Text>
+              <View style={homeScreenStyles.sectionTitleRow}>
+                <Icon
+                  name="list"
+                  size={16}
+                  color="#216f67"
+                  style={homeScreenStyles.sectionTitleIcon}
+                />
+                <Text
+                  style={[
+                    styles.diagSectionTitle,
+                    homeScreenStyles.sectionTitleText,
+                  ]}>
+                  {t.diagnose.symptomTitle}
+                </Text>
+              </View>
               <SymptomChecklist
                 symptoms={t.diagnose.symptoms}
                 selected={selectedSymptoms}
@@ -302,6 +333,20 @@ const HomeScreen = ({route}) => {
 export default HomeScreen;
 
 const homeScreenStyles = StyleSheet.create({
+  sectionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  sectionTitleIcon: {},
+  sectionTitleIcon: {
+    marginRight: 6,
+    marginTop: 0,
+    alignSelf: 'center',
+  },
+  sectionTitleText: {
+    marginBottom: 0,
+  },
   modelLoadingBanner: {
     flexDirection: 'row',
     alignItems: 'center',

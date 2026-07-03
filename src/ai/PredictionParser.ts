@@ -2,8 +2,13 @@ import {AnalysisResult, Prediction, RawPrediction} from '../types/Prediction';
 import diseaseTranslations from '../app/Screens/Home/diseaseTranslations.json';
 
 function softmax(arr: Float32Array): Float32Array {
-  const max = Math.max(...Array.from(arr));
-  const exps = Array.from(arr).map(x => Math.exp(x - max));
+  const values = Array.from(arr);
+  if (values.some(v => !isFinite(v))) {
+    console.warn('[PredictionParser] NaN/Inf in model output — returning uniform distribution');
+    return new Float32Array(values.length).fill(1 / values.length);
+  }
+  const max = Math.max(...values);
+  const exps = values.map(x => Math.exp(x - max));
   const sum = exps.reduce((a, b) => a + b, 0);
   return new Float32Array(exps.map(x => x / sum));
 }
