@@ -2,9 +2,11 @@ import React, {useState, useRef, useEffect, useCallback} from 'react';
 import {
   View,
   Text,
+  Image,
   TextInput,
   TouchableOpacity,
   FlatList,
+  ScrollView,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
@@ -15,12 +17,16 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useNavigation, useFocusEffect} from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Feather';
+import BotIcon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Tts from 'react-native-tts';
 import {LlamaService} from '../../../ai/LlamaService';
 import {
   getSelectedModelId,
   getModelPath,
   PRESET_MODELS,
+  downloadModel,
+  cancelDownload,
+  setSelectedModel,
 } from '../../../ai/LlamaModelManager';
 import {
   getActiveSessionId,
@@ -29,6 +35,16 @@ import {
   saveSession,
   setActiveSessionId,
 } from '../../../ai/SessionManager';
+import {
+  findRelevantAnswers,
+  buildReferenceMessage,
+} from '../../../ai/knowledge/knowledgeRetrieval';
+
+// Stitch-style navy palette for the chat surface (avatar / user bubble / send button)
+const NAVY = '#1B2A4A';
+const NAVY_DARK = '#12203B';
+
+const DEFAULT_MODEL = PRESET_MODELS[0];
 
 Tts.setDefaultLanguage('vi-VN');
 Tts.setDefaultRate(0.5);
@@ -40,12 +56,36 @@ const stripThink = text => {
   return out.trimStart();
 };
 
+// Lightweight markdown parser: handles **bold** and *italic* inline spans.
+const parseMd = text => {
+  const parts = [];
+  const re = /(\*\*(.+?)\*\*|\*([^*\n]+?)\*)/gs;
+  let last = 0;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) {
+      parts.push({t: text.slice(last, m.index)});
+    }
+    if (m[2] !== undefined) {
+      parts.push({t: m[2], bold: true});
+    } else {
+      parts.push({t: m[3], italic: true});
+    }
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) {
+    parts.push({t: text.slice(last)});
+  }
+  return parts;
+};
+
 const SYSTEM_PROMPT = `
 Bạn là trợ lý tư vấn bệnh Tay Chân Miệng tại Việt Nam. Trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu, tối đa 200 từ. Luôn đặt an toàn lên hàng đầu.
 Nhiệm vụ & Nguyên tắc:
 - Không chẩn đoán xác định, không kê đơn/liều lượng thuốc. 
 - Chỉ dùng từ: "có thể là", "có dấu hiệu phù hợp với", "cần bác sĩ đánh giá".
 - Nếu thiếu thông tin, hãy hỏi thêm triệu chứng.
+- Nếu có phần "Thông tin y tế chính thức" được cung cấp bên dưới, PHẢI ưu tiên dựa vào đó để trả lời chính xác, không tự bịa số liệu khác.
 Triệu chứng & Dấu hiệu:
 - Thường gặp: Sốt, đau họng, loét miệng, biếng ăn, hồng ban/mụn nước ở lòng bàn tay/chân, mệt mỏi.
 - Cần đi khám ngay: Sốt cao liên tục, ngủ li bì, giật mình, co giật, khó thở, nôn nhiều, không ăn uống được, mất nước.
@@ -69,6 +109,16 @@ const STATUS_TEXT = {
 
 const DEFAULT_TITLE = 'Cuộc trò chuyện mới';
 
+const WELCOME_MSG = {
+  id: 'welcome',
+  role: 'assistant',
+  content:
+    'Xin chào! Tôi là **DiagAI**, trợ lý ảo chuyên về bệnh Tay Chân Miệng. Tôi có thể giúp bạn giải đáp thắc mắc về triệu chứng, cách chăm sóc và phòng ngừa cho bé. Bạn cần tôi hỗ trợ gì không?',
+};
+
+const EMPTY_RESPONSE_FALLBACK =
+  'Mình chưa nhận được đủ nội dung để trả lời. Bạn mô tả thêm triệu chứng hiện tại (sốt, loét miệng, mụn nước, ăn uống) để mình hỗ trợ chính xác hơn nhé.';
+
 const MessageBubble = React.memo(
   ({item, isStreaming, isSpeaking, onSpeak, onStop}) => {
     const isUser = item.role === 'user';
@@ -80,11 +130,9 @@ const MessageBubble = React.memo(
         ]}>
         {!isUser && (
           <View style={styles.avatarContainer}>
-            <LinearGradient
-              colors={['#216f67', '#31a86f']}
-              style={styles.avatar}>
-              <Icon name="cpu" size={14} color="#fff" />
-            </LinearGradient>
+            <View style={[styles.avatar, {backgroundColor: NAVY}]}>
+              <BotIcon name="robot-happy" size={16} color="#fff" />
+            </View>
           </View>
         )}
         <View style={styles.bubbleWrapper}>
@@ -93,10 +141,30 @@ const MessageBubble = React.memo(
               styles.bubble,
               isUser ? styles.bubbleUser : styles.bubbleAssistant,
             ]}>
-            <Text style={[styles.bubbleText, isUser && styles.bubbleTextUser]}>
-              {item.content}
-              {isStreaming && !isUser && <Text style={styles.cursor}>▍</Text>}
-            </Text>
+            {isUser ? (
+              <Text style={[styles.bubbleText, styles.bubbleTextUser]}>
+                {item.content}
+              </Text>
+            ) : (
+              <Text style={styles.bubbleText}>
+                {parseMd(item.content.replace(/^[-*] /gm, '• ')).map(
+                  (part, i) => (
+                    <Text
+                      key={i}
+                      style={
+                        part.bold
+                          ? styles.mdBold
+                          : part.italic
+                          ? styles.mdItalic
+                          : undefined
+                      }>
+                      {part.t}
+                    </Text>
+                  ),
+                )}
+                {isStreaming && <Text style={styles.cursor}>▍</Text>}
+              </Text>
+            )}
           </View>
           {!isUser && !isStreaming && item.content.length > 0 && (
             <TouchableOpacity
@@ -125,14 +193,23 @@ const ConsultScreen = () => {
   const [speakingId, setSpeakingId] = useState(null);
   const [sessionTitle, setSessionTitle] = useState(DEFAULT_TITLE);
 
+  const [downloadState, setDownloadState] = useState({
+    status: 'idle',
+    percent: 0,
+    error: null,
+  });
+
   const flatListRef = useRef(null);
   const conversationRef = useRef([]);
   const streamingIdRef = useRef(null);
   const sessionIdRef = useRef(null);
+  const cancelledRef = useRef(false);
 
   const loadSession = useCallback(async () => {
     const activeId = await getActiveSessionId();
-    if (activeId && activeId === sessionIdRef.current) return;
+    if (activeId && activeId === sessionIdRef.current) {
+      return;
+    }
 
     let session;
     if (activeId) {
@@ -145,63 +222,101 @@ const ConsultScreen = () => {
     sessionIdRef.current = session.id;
     await setActiveSessionId(session.id);
     setSessionTitle(session.title || DEFAULT_TITLE);
-    setMessages(session.messages || []);
+
+    const saved = session.messages || [];
+    setMessages(saved.length === 0 ? [WELCOME_MSG] : saved);
     conversationRef.current = session.history || [];
   }, []);
 
+  const doInit = useCallback(async () => {
+    cancelledRef.current = false;
+    setModelStatus('checking');
+    try {
+      const selectedId = await getSelectedModelId();
+      if (cancelledRef.current) {
+        return;
+      }
+      if (!selectedId) {
+        setModelStatus('no_model');
+        return;
+      }
+
+      const preset = PRESET_MODELS.find(m => m.id === selectedId);
+      const filename = preset
+        ? preset.filename
+        : selectedId.startsWith('custom_')
+        ? selectedId.slice(7)
+        : selectedId;
+
+      const modelPath = getModelPath(filename);
+
+      if (!LlamaService.isReadyFor(modelPath)) {
+        conversationRef.current = [];
+        sessionIdRef.current = null;
+        if (!cancelledRef.current) {
+          setMessages([]);
+        }
+
+        await LlamaService.initialize(
+          modelPath,
+          status => {
+            if (!cancelledRef.current) {
+              setModelStatus(status);
+            }
+          },
+          [
+            {role: 'system', content: SYSTEM_PROMPT},
+            {role: 'user', content: 'Xin chào'},
+          ],
+        );
+      }
+
+      if (cancelledRef.current) {
+        return;
+      }
+      setModelStatus('ready');
+      await loadSession();
+    } catch (e) {
+      console.error('[ConsultScreen]', e);
+      if (!cancelledRef.current) {
+        setModelStatus('error');
+      }
+    }
+  }, [loadSession]);
+
   useFocusEffect(
     useCallback(() => {
-      let cancelled = false;
-
-      const init = async () => {
-        if (!cancelled) setModelStatus('checking');
-        try {
-          const selectedId = await getSelectedModelId();
-          if (!selectedId) {
-            if (!cancelled) setModelStatus('no_model');
-            return;
-          }
-
-          const preset = PRESET_MODELS.find(m => m.id === selectedId);
-          const filename = preset
-            ? preset.filename
-            : selectedId.startsWith('custom_')
-            ? selectedId.slice(7)
-            : selectedId;
-
-          const modelPath = getModelPath(filename);
-
-          if (!LlamaService.isReadyFor(modelPath)) {
-            conversationRef.current = [];
-            sessionIdRef.current = null;
-            if (!cancelled) setMessages([]);
-
-            await LlamaService.initialize(
-              modelPath,
-              status => {
-                if (!cancelled) setModelStatus(status);
-              },
-              [
-                {role: 'system', content: SYSTEM_PROMPT},
-                {role: 'user', content: 'Xin chào'},
-              ],
-            );
-          }
-
-          if (!cancelled) setModelStatus('ready');
-          if (!cancelled) await loadSession();
-        } catch (e) {
-          console.error('[ConsultScreen]', e);
-          if (!cancelled) setModelStatus('error');
-        }
-      };
-
-      init();
+      doInit();
       return () => {
-        cancelled = true;
+        cancelledRef.current = true;
       };
-    }, [loadSession]),
+    }, [doInit]),
   );
+
+  const handleDownloadDefault = useCallback(() => {
+    setDownloadState({status: 'downloading', percent: 0, error: null});
+    downloadModel(
+      DEFAULT_MODEL,
+      ({percent}) =>
+        setDownloadState(prev => ({...prev, percent: Math.round(percent)})),
+      async () => {
+        setDownloadState({status: 'idle', percent: 100, error: null});
+        await setSelectedModel(DEFAULT_MODEL.id);
+        doInit();
+      },
+      err =>
+        setDownloadState({
+          status: 'error',
+          percent: 0,
+          error: err?.message ?? 'Lỗi tải xuống',
+        }),
+    );
+  }, [doInit]);
+
+  const handleCancelDownload = useCallback(() => {
+    cancelDownload(DEFAULT_MODEL.id);
+    setDownloadState({status: 'idle', percent: 0, error: null});
+  }, []);
 
   useEffect(() => {
     const finishSub = Tts.addEventListener('tts-finish', () =>
@@ -233,18 +348,22 @@ const ConsultScreen = () => {
   }, []);
 
   const handleNewSession = useCallback(async () => {
-    if (isGenerating) return;
+    if (isGenerating) {
+      return;
+    }
     sessionIdRef.current = null;
     const session = await createSession();
     sessionIdRef.current = session.id;
     setSessionTitle(DEFAULT_TITLE);
-    setMessages([]);
+    setMessages([WELCOME_MSG]);
     conversationRef.current = [];
   }, [isGenerating]);
 
   const sendMessage = async () => {
     const text = input.trim();
-    if (!text || isGenerating || modelStatus !== 'ready') return;
+    if (!text || isGenerating || modelStatus !== 'ready') {
+      return;
+    }
 
     setInput('');
 
@@ -267,23 +386,37 @@ const ConsultScreen = () => {
 
     let fullResponse = '';
 
+    // Retrieve the most relevant Q&A from the offline HFMD knowledge base
+    // (Bộ Y tế/HCDC) for this specific message, and inject it as a short,
+    // one-turn reference so the small on-device model answers accurately
+    // instead of relying only on its own (unreliable) memorized knowledge.
+    const relevantAnswers = findRelevantAnswers(text, 2);
+    const referenceMsg = buildReferenceMessage(relevantAnswers);
+    const promptMessages = [
+      {role: 'system', content: SYSTEM_PROMPT},
+      ...(referenceMsg ? [referenceMsg] : []),
+      ...conversationRef.current,
+    ];
+
     try {
-      await LlamaService.complete(
-        [{role: 'system', content: SYSTEM_PROMPT}, ...conversationRef.current],
-        token => {
-          fullResponse += token;
-          const display = stripThink(fullResponse);
-          setMessages(prev =>
-            prev.map(m =>
-              m.id === assistantId ? {...m, content: display} : m,
-            ),
-          );
-        },
+      await LlamaService.complete(promptMessages, token => {
+        fullResponse += token;
+        const display = stripThink(fullResponse);
+        setMessages(prev =>
+          prev.map(m => (m.id === assistantId ? {...m, content: display} : m)),
+        );
+      });
+
+      const strippedResponse = stripThink(fullResponse).trim();
+      const safeResponse = strippedResponse || EMPTY_RESPONSE_FALLBACK;
+
+      setMessages(prev =>
+        prev.map(m => (m.id === assistantId ? {...m, content: safeResponse} : m)),
       );
 
       conversationRef.current = [
         ...conversationRef.current,
-        {role: 'assistant', content: fullResponse},
+        {role: 'assistant', content: safeResponse},
       ];
 
       let newTitle = sessionTitle;
@@ -296,9 +429,8 @@ const ConsultScreen = () => {
       }
 
       if (sessionIdRef.current) {
-        const strippedResponse = stripThink(fullResponse);
         const finalMessages = newMessages.map(m =>
-          m.id === assistantId ? {...m, content: strippedResponse} : m,
+          m.id === assistantId ? {...m, content: safeResponse} : m,
         );
         await saveSession({
           id: sessionIdRef.current,
@@ -355,7 +487,7 @@ const ConsultScreen = () => {
         styles.container,
         {paddingBottom: Platform.OS === 'ios' ? 55 : 70},
       ]}>
-      <StatusBar barStyle="light-content" backgroundColor="#216f67" />
+      <StatusBar barStyle="dark-content" backgroundColor="#216f67" />
 
       <LinearGradient
         colors={['#216f67', '#31a86f']}
@@ -407,54 +539,99 @@ const ConsultScreen = () => {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={0}>
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
         {modelStatus === 'no_model' ? (
-          <View style={styles.emptyState}>
-            <LinearGradient
-              colors={['#216f67', '#31a86f']}
-              style={styles.emptyIcon}>
-              <Icon name="download-cloud" size={28} color="#fff" />
-            </LinearGradient>
-            <Text style={styles.emptyTitle}>Chưa có trợ lý AI</Text>
-            <Text style={styles.emptySubtitle}>
-              Tải trợ lý AI để bắt đầu tư vấn sức khỏe về bệnh tay chân miệng.
-            </Text>
-            <TouchableOpacity
-              onPress={() => navigation.navigate('ModelManagerScreen')}>
-              <LinearGradient
-                colors={['#216f67', '#31a86f']}
-                style={styles.openManagerBtn}>
-                <Icon name="download" size={16} color="#fff" />
-                <Text style={styles.openManagerText}>Chọn trợ lý AI</Text>
-              </LinearGradient>
-            </TouchableOpacity>
+          <View style={styles.dimOverlayContainer}>
+            {/* <BotIcon
+              name="robot-outline"
+              size={190}
+              color="rgba(27,42,74,0.05)"
+              style={styles.dimBgIcon}
+            /> */}
+            {/* <Text style={styles.dimHeadline}>Tải thư viện cho trợ lý AI</Text> */}
+            <View style={styles.dimCard}>
+              <View style={styles.downloadCardHeader}>
+                <View style={styles.downloadCardIcon}>
+                  <BotIcon name="robot-happy-outline" size={26} color="#fff" />
+                </View>
+                <View style={styles.downloadCardInfo}>
+                  <Text style={styles.downloadCardTitle}>
+                    {'Tải thư viện cho trợ lý AI'}
+                  </Text>
+                  {/* <Text style={styles.downloadCardDesc} numberOfLines={2}>
+                    {DEFAULT_MODEL.description}
+                  </Text> */}
+                </View>
+                <Text style={styles.downloadCardSize}>
+                  {DEFAULT_MODEL.sizeLabel}
+                </Text>
+              </View>
+
+              {/* Progress bar - always visible */}
+              <View style={styles.downloadProgressTrack}>
+                <View
+                  style={[
+                    styles.downloadProgressFill,
+                    {width: `${downloadState.percent}%`},
+                  ]}
+                />
+              </View>
+
+              <View style={styles.downloadRow}>
+                <Text style={styles.downloadPercentText}>
+                  {downloadState.status === 'downloading'
+                    ? `${downloadState.percent}%`
+                    : downloadState.percent === 100
+                    ? 'Hoàn tất'
+                    : '0%'}
+                </Text>
+                {downloadState.status === 'downloading' ? (
+                  <TouchableOpacity
+                    style={styles.cancelDownloadBtn}
+                    onPress={handleCancelDownload}>
+                    <Icon name="x" size={13} color="#e74c3c" />
+                    <Text style={styles.cancelDownloadText}>Huỷ</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.startDownloadBtn}
+                    onPress={handleDownloadDefault}>
+                    <Icon name="download" size={13} color="#fff" />
+                    <Text style={styles.startDownloadText}>
+                      {downloadState.status === 'error'
+                        ? 'Thử lại'
+                        : 'Tải xuống'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {downloadState.error && (
+                <Text style={styles.downloadErrorText}>
+                  {downloadState.error}
+                </Text>
+              )}
+            </View>
           </View>
-        ) : messages.length === 0 && modelStatus === 'ready' ? (
-          <View style={styles.emptyState}>
-            <LinearGradient
-              colors={['#216f67', '#31a86f']}
-              style={styles.emptyIcon}>
-              <Icon name="message-circle" size={28} color="#fff" />
-            </LinearGradient>
-            <Text style={styles.emptyTitle}>Hỏi về sức khỏe</Text>
-            <Text style={styles.emptySubtitle}>
-              Tôi có thể hỗ trợ tư vấn về bệnh tay chân miệng và các bệnh da
-              liễu thông thường.
-            </Text>
-            <View style={styles.suggestions}>
-              {[
-                'Triệu chứng bệnh tay chân miệng là gì?',
-                'Cách phòng ngừa HFMD cho trẻ?',
-                'Khi nào cần đưa trẻ đến bệnh viện?',
-              ].map((q, i) => (
-                <TouchableOpacity
-                  key={i}
-                  style={styles.suggestionChip}
-                  onPress={() => setInput(q)}>
-                  <Text style={styles.suggestionText}>{q}</Text>
-                </TouchableOpacity>
-              ))}
+        ) : messages.length <= 1 && modelStatus === 'ready' ? (
+          /* Initial state: welcome bubble trên + icon bot giữa */
+          <View style={styles.flex}>
+            <View style={styles.welcomeBubbleWrap}>
+              <MessageBubble
+                item={WELCOME_MSG}
+                isStreaming={false}
+                isSpeaking={false}
+                onSpeak={() => {}}
+                onStop={() => {}}
+              />
+            </View>
+            <View style={styles.emptyCenter}>
+              <Image
+                source={require('../../../asset/Image/11184177.gif')}
+                style={styles.emptyGif}
+                resizeMode="contain"
+              />
             </View>
           </View>
         ) : (
@@ -473,6 +650,91 @@ const ConsultScreen = () => {
           />
         )}
 
+        {/* Câu hỏi gợi ý - sát trên input khi chưa chat */}
+        {/* {modelStatus === 'ready' && messages.length <= 1 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.suggestionsBar}
+            contentContainerStyle={styles.suggestionsBarContent}>
+            {[
+              {q: 'Cách chăm sóc trẻ tại nhà?', icon: 'shield-check-outline', tone: 'teal'},
+              {q: 'Khi nào cần đưa trẻ đến bệnh viện?', icon: 'alert-circle-outline', tone: 'coral'},
+              {q: 'Triệu chứng bệnh tay chân miệng là gì?', icon: 'clipboard-pulse-outline', tone: 'teal'},
+            ].map((item, i) => (
+              <TouchableOpacity
+                key={i}
+                style={[
+                  styles.suggestionChip,
+                  item.tone === 'teal' ? styles.suggestionChipTeal : styles.suggestionChipCoral,
+                ]}
+                onPress={() => setInput(item.q)}>
+                <BotIcon
+                  name={item.icon}
+                  size={15}
+                  color={item.tone === 'teal' ? '#0f8a72' : '#d9694a'}
+                />
+                <Text
+                  style={[
+                    styles.suggestionText,
+                    item.tone === 'teal' ? styles.suggestionTextTeal : styles.suggestionTextCoral,
+                  ]}>
+                  {item.q}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        )} */}
+
+        {/* Quick reply chips - khi đang chat */}
+        {modelStatus === 'ready' && !isGenerating && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.quickRepliesBar}
+            contentContainerStyle={styles.quickRepliesContent}>
+            {[
+              {
+                q: 'Cách chăm sóc trẻ tại nhà?',
+                icon: 'shield-check-outline',
+                tone: 'teal',
+              },
+              {
+                q: 'Khi nào cần đưa trẻ đến bệnh viện?',
+                icon: 'alert-circle-outline',
+                tone: 'coral',
+              },
+            ].map((item, i) => (
+              <TouchableOpacity
+                key={i}
+                style={[
+                  styles.suggestionChip,
+                  styles.quickReplyChip,
+                  item.tone === 'teal'
+                    ? styles.suggestionChipTeal
+                    : styles.suggestionChipCoral,
+                ]}
+                onPress={() => setInput(item.q)}>
+                <BotIcon
+                  name={item.icon}
+                  size={15}
+                  color={item.tone === 'teal' ? '#0f8a72' : '#d9694a'}
+                />
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.suggestionText,
+                    item.tone === 'teal'
+                      ? styles.suggestionTextTeal
+                      : styles.suggestionTextCoral,
+                  ]}>
+                  {item.q}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        )}
+
         <View style={[styles.inputBar, {paddingBottom: insets.bottom + 8}]}>
           <View style={styles.inputContainer}>
             <TextInput
@@ -482,9 +744,9 @@ const ConsultScreen = () => {
               placeholder={
                 modelStatus !== 'ready'
                   ? 'Đang tải trợ lý...'
-                  : 'Nhập câu hỏi...'
+                  : 'Nhập tin nhắn...'
               }
-              placeholderTextColor="rgba(33,111,103,0.45)"
+              placeholderTextColor="rgba(27,42,74,0.4)"
               multiline
               maxLength={500}
               editable={modelStatus === 'ready' && !isGenerating}
@@ -508,7 +770,7 @@ const ConsultScreen = () => {
                 <LinearGradient
                   colors={
                     input.trim() && modelStatus === 'ready'
-                      ? ['#216f67', '#31a86f']
+                      ? [NAVY, NAVY_DARK]
                       : ['#ccc', '#ccc']
                   }
                   style={styles.sendGradient}>
@@ -600,7 +862,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   speakBtnActive: {backgroundColor: 'rgba(231,76,60,0.08)'},
-  bubbleUser: {backgroundColor: '#31a86f', borderBottomRightRadius: 4},
+  bubbleUser: {backgroundColor: NAVY, borderBottomRightRadius: 4},
   bubbleAssistant: {
     backgroundColor: '#fff',
     borderBottomLeftRadius: 4,
@@ -612,23 +874,41 @@ const styles = StyleSheet.create({
   },
   bubbleText: {fontSize: 14.5, color: '#1a2e25', lineHeight: 21},
   bubbleTextUser: {color: '#fff'},
+  mdBold: {fontWeight: '700'},
+  mdItalic: {fontStyle: 'italic'},
   cursor: {color: '#31a86f', fontWeight: '700'},
   inputBar: {
     backgroundColor: '#fff',
     paddingTop: 10,
     paddingHorizontal: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(33,111,103,0.1)',
+    // borderTopWidth: 1,
+    // borderTopColor: 'rgba(33,111,103,0.1)',
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    backgroundColor: '#f0f7f4',
+    backgroundColor: '#f2f4f8',
     borderRadius: 22,
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(49,168,111,0.2)',
+    // borderWidth: 1,
+    borderColor: 'rgba(27,42,74,0.15)',
+  },
+  quickRepliesBar: {
+    backgroundColor: '#fff',
+    paddingTop: 8,
+    // paddingBottom: 8,
+    height: 60,
+    flexGrow: 0,
+  },
+  quickRepliesContent: {
+    paddingHorizontal: 12,
+    gap: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  quickReplyChip: {
+    marginBottom: 0,
   },
   textInput: {
     flex: 1,
@@ -637,6 +917,8 @@ const styles = StyleSheet.create({
     maxHeight: 100,
     paddingTop: 4,
     paddingBottom: 4,
+    textAlignVertical: 'top',
+    alignSelf: 'center',
   },
   sendButton: {marginLeft: 8, marginBottom: 2},
   sendButtonDisabled: {opacity: 0.5},
@@ -657,53 +939,175 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyState: {
+  welcomeBubbleWrap: {
+    paddingHorizontal: 12,
+    paddingTop: 12,
+  },
+  emptyCenter: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 28,
-    paddingBottom: 60,
   },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
+  emptyIconWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
   },
-  emptyTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1a2e25',
-    marginBottom: 8,
+  emptyGif: {
+    width: 150,
+    height: 150,
+    borderRadius: 180,
   },
-  emptySubtitle: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 24,
+  suggestionsBar: {
+    paddingBottom: 8,
+    height: 50,
   },
-  suggestions: {gap: 8, width: '100%'},
-  suggestionChip: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(49,168,111,0.25)',
-  },
-  suggestionText: {fontSize: 13.5, color: '#216f67'},
-  openManagerBtn: {
+  suggestionsBarContent: {
+    paddingHorizontal: 12,
+    gap: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    gap: 8,
   },
-  openManagerText: {fontSize: 15, fontWeight: '600', color: '#fff'},
+  suggestionChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 1,
+    alignSelf: 'flex-start',
+  },
+  suggestionChipTeal: {
+    backgroundColor: '#E4F7F1',
+    borderColor: 'rgba(15,138,114,0.25)',
+  },
+  suggestionChipCoral: {
+    backgroundColor: '#FCEAE3',
+    borderColor: 'rgba(217,105,74,0.25)',
+  },
+  suggestionText: {fontSize: 13, fontWeight: '600'},
+  suggestionTextTeal: {color: '#0f8a72'},
+  suggestionTextCoral: {color: '#d9694a'},
+
+  // ===== "NO MODEL" DIMMED OVERLAY =====
+  dimOverlayContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    backgroundColor: '#eef1f6',
+  },
+  dimBgIcon: {position: 'absolute', top: '15%'},
+  dimHeadline: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: NAVY,
+    marginBottom: 18,
+    textAlign: 'center',
+  },
+  dimCard: {
+    width: '100%',
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    paddingVertical: 24,
+    paddingHorizontal: 18,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 4},
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+  },
+
+  // ===== DOWNLOAD CARD INNER =====
+  downloadCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 12,
+  },
+  downloadCardIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: NAVY,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  downloadCardInfo: {flex: 1},
+  downloadCardTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1a2e25',
+    marginBottom: 2,
+  },
+  downloadCardDesc: {
+    fontSize: 12,
+    color: '#666',
+    lineHeight: 16,
+  },
+  downloadCardSize: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#31a86f',
+  },
+  downloadProgressTrack: {
+    height: 6,
+    backgroundColor: 'rgba(27,42,74,0.1)',
+    borderRadius: 3,
+    overflow: 'hidden',
+    marginBottom: 8,
+  },
+  downloadProgressFill: {
+    height: '100%',
+    backgroundColor: NAVY,
+    borderRadius: 3,
+  },
+  downloadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  downloadPercentText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: NAVY,
+  },
+  startDownloadBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: NAVY,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  startDownloadText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  cancelDownloadBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(231,76,60,0.1)',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  cancelDownloadText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#e74c3c',
+  },
+  downloadErrorText: {
+    fontSize: 11,
+    color: '#e74c3c',
+    marginTop: 6,
+  },
 });
 
 export default ConsultScreen;

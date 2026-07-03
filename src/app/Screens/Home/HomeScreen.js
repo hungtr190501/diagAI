@@ -1,10 +1,15 @@
-import {StatusBar, ScrollView, View, Text, ActivityIndicator, StyleSheet} from 'react-native';
-import React from 'react';
 import {
-  SafeAreaView,
-  useSafeArea,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+  StatusBar,
+  ScrollView,
+  View,
+  Text,
+  TouchableOpacity,
+  ActivityIndicator,
+  Linking,
+  StyleSheet,
+} from 'react-native';
+import React from 'react';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {styles} from './styles';
 import {RootNavigation} from '../../Common/RootNavigation';
 import ImageViewer from '../../Components/ImageViewer';
@@ -13,34 +18,53 @@ import ImageViewer from '../../Components/ImageViewer';
 import {useHistory} from './hooks/useHistory';
 import {useImagePicker} from './hooks/useImagePicker';
 import {useImageAnalysis} from './hooks/useImageAnalysis';
+import {useTranslation} from './hooks/useTranslation';
 
 // Components
 import {HomeHeader} from './components/HomeHeader';
-import {MedicalBanner} from './components/MedicalBanner';
-import {HeroSection} from './components/HeroSection';
-import {ImagePreview} from './components/ImagePreview';
+import {UploadPhotoSection} from './components/UploadPhotoSection';
+import {SymptomChecklist} from './components/SymptomChecklist';
 import {AnalysisLoading} from './components/AnalysisLoading';
 import {AnalysisResult} from './components/AnalysisResult';
-import {ImagePickerModal} from './components/ImagePickerModal';
 import {HistoryModal} from './components/HistoryModal';
-import {BottomNavigation} from './components/BottomNavigation';
+import {getDiagnosisDecision} from './utils/diagnosisRules';
+
+// Open a maps search for nearby clinics / health facilities
+const openNearbyPlaces = query => {
+  const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    query,
+  )}`;
+  Linking.openURL(url).catch(() => {});
+};
 
 const HomeScreen = ({route}) => {
   const {DongGop} = route?.params?.data || {DongGop: false};
-  console.log('DongGop param:', DongGop);
   const [selectedImage, setSelectedImage] = React.useState(null);
-  const [showImagePickerModal, setShowImagePickerModal] = React.useState(false);
+  const [selectedSymptoms, setSelectedSymptoms] = React.useState([]);
   const [showHistoryModal, setShowHistoryModal] = React.useState(false);
   const [imageViewerVisible, setImageViewerVisible] = React.useState(false);
   const [viewerImages, setViewerImages] = React.useState([]);
-  const [activeTab, setActiveTab] = React.useState('home');
   const [language, setLanguage] = React.useState('vi');
+
+  const {t} = useTranslation(language);
 
   // Custom hooks
   const {history, addToHistory, clearHistory, deleteHistoryItem} = useHistory();
   const {openCamera, openGallery} = useImagePicker();
-  const {analyzing, analysisResult, modelReady, analyzeImage, resetAnalysis} =
+  const {analyzing, analysisResult, modelReady, analyzeImage, resetAnalysis, setAnalysisResult} =
     useImageAnalysis();
+
+  // Combine the chosen symptoms with the model's prediction to decide what
+  // is actually shown on the result screen (severity, clinic suggestion...)
+  const decision = React.useMemo(
+    () =>
+      getDiagnosisDecision({
+        selectedIndices: selectedSymptoms,
+        result: analysisResult,
+        language,
+      }),
+    [selectedSymptoms, analysisResult, language],
+  );
 
   // Open image viewer
   const openImageViewer = imageUri => {
@@ -48,84 +72,79 @@ const HomeScreen = ({route}) => {
     setImageViewerVisible(true);
   };
 
-  // Handle camera
+  // Handle camera - only select the photo, do not analyze yet
   const handleCamera = async () => {
-    setShowImagePickerModal(false);
-    await new Promise(resolve => setTimeout(resolve, 600));
-
     const image = await openCamera();
-    if (image) {
+    console.log('[HomeScreen] camera picked:', image?.uri);
+    if (image?.uri) {
       setSelectedImage(image);
-      // Auto analyze after selecting image
-      await analyzeImage(
-        image,
-        async result => {
-          await addToHistory(image, result);
-        },
-        language,
-      );
     }
   };
 
-  // Handle gallery
+  // Handle gallery - only select the photo, do not analyze yet
   const handleGallery = async () => {
-    setShowImagePickerModal(false);
-    await new Promise(resolve => setTimeout(resolve, 600));
-
     const image = await openGallery();
-    if (image) {
+    console.log('[HomeScreen] gallery picked:', image?.uri);
+    if (image?.uri) {
       setSelectedImage(image);
-      // Auto analyze after selecting image
-      await analyzeImage(
-        image,
-        async result => {
-          await addToHistory(image, result);
-        },
-        language,
-      );
     }
   };
 
-  // Handle analyze
-  const handleAnalyze = async () => {
+  // Toggle a symptom on/off by index (language-neutral)
+  const toggleSymptom = index => {
+    setSelectedSymptoms(prev =>
+      prev.includes(index)
+        ? prev.filter(item => item !== index)
+        : [...prev, index],
+    );
+  };
+
+  // Handle check result - triggered only when an image has been selected
+  const handleCheckResult = async () => {
+    if (!selectedImage) {
+      return;
+    }
     await analyzeImage(
       selectedImage,
       async result => {
-        await addToHistory(selectedImage, result);
+        const dec = getDiagnosisDecision({
+          selectedIndices: selectedSymptoms,
+          result,
+          language,
+        });
+        await addToHistory(selectedImage, result, selectedSymptoms, dec);
       },
       language,
     );
   };
 
-  // Handle reset
-  const handleReset = () => {
-    setSelectedImage(null);
+  // "Quay lại" - go back to the selection form, keep the photo & symptoms
+  const handleBack = () => {
     resetAnalysis();
-    // setShowImagePickerModal(true);
+  };
+
+  // "Kiểm tra mới" - full reset back to the empty state
+  const handleNewCheck = () => {
+    setSelectedImage(null);
+    setSelectedSymptoms([]);
+    resetAnalysis();
   };
 
   // Handle feedback
   const handleFeedback = async (isAccurate, correctionId) => {
-    // Save feedback to storage or send to server
     console.log('Feedback received:', {
       isAccurate,
       correctionId,
       diagnosis: analysisResult?.diagnosis,
       timestamp: new Date().toISOString(),
     });
-    // TODO: Implement saving feedback to AsyncStorage or API
   };
 
-  // View history item
+  // View history item — restore saved state directly, no re-analysis
   const viewHistoryItem = item => {
     setSelectedImage(item.image);
-    analyzeImage(
-      item.image,
-      () => {
-        // Just display the result, don't save again
-      },
-      language,
-    );
+    setSelectedSymptoms(item.symptoms || []);
+    setAnalysisResult(item.result);
     setShowHistoryModal(false);
   };
 
@@ -133,7 +152,6 @@ const HomeScreen = ({route}) => {
   const changeLanguage = newLanguage => {
     setLanguage(newLanguage);
 
-    // Re-translate current result if exists
     if (analysisResult && selectedImage) {
       analyzeImage(
         selectedImage,
@@ -144,6 +162,7 @@ const HomeScreen = ({route}) => {
       );
     }
   };
+
   return (
     <SafeAreaView style={styles.container} edges={['']}>
       <View
@@ -162,10 +181,16 @@ const HomeScreen = ({route}) => {
       {/* Subtle banner while ONNX model loads in background */}
       {!modelReady && (
         <View style={homeScreenStyles.modelLoadingBanner}>
-          <ActivityIndicator size="small" color="#fff" style={{marginRight: 8}} />
+          <ActivityIndicator
+            size="small"
+            color="#fff"
+            style={{marginRight: 8}}
+          />
           <View>
             <Text style={homeScreenStyles.modelLoadingText}>
-              {language === 'vi' ? 'Đang tải mô hình AI...' : 'Loading AI model...'}
+              {language === 'vi'
+                ? 'Đang tải mô hình AI...'
+                : 'Loading AI model...'}
             </Text>
             <Text style={homeScreenStyles.modelLoadingSubtext}>
               {language === 'vi'
@@ -179,28 +204,69 @@ const HomeScreen = ({route}) => {
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.contentContainer}
-        showsVerticalScrollIndicator={false}>
-        {/* Hero Section - Show when no image selected and no result */}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled">
+        {/* Selection form - shown while there is no result yet */}
         {!analyzing && !analysisResult && (
-          <HeroSection
-            onGallery={handleGallery}
-            onCamera={handleCamera}
-            recentResults={history}
-            onViewResult={viewHistoryItem}
-            onViewAllHistory={() => setShowHistoryModal(true)}
-            language={language}
-          />
+          <>
+            <View style={styles.diagSectionBlock}>
+              <Text style={styles.diagSectionTitle}>
+                {t.diagnose.photoTitle}
+              </Text>
+              <Text style={styles.diagSectionNote}>{t.diagnose.photoNote}</Text>
+              <UploadPhotoSection
+                imageUri={selectedImage?.uri}
+                onCamera={handleCamera}
+                onGallery={handleGallery}
+                onImagePress={() =>
+                  selectedImage && openImageViewer(selectedImage.uri)
+                }
+                language={language}
+              />
+            </View>
+
+            <View style={styles.diagSectionBlock}>
+              <Text style={styles.diagSectionTitle}>
+                {t.diagnose.symptomTitle}
+              </Text>
+              <SymptomChecklist
+                symptoms={t.diagnose.symptoms}
+                selected={selectedSymptoms}
+                onToggle={toggleSymptom}
+              />
+            </View>
+
+            <TouchableOpacity
+              style={[
+                styles.checkResultButton,
+                selectedImage
+                  ? styles.checkResultButtonActive
+                  : styles.checkResultButtonDisabled,
+              ]}
+              activeOpacity={selectedImage ? 0.8 : 1}
+              disabled={!selectedImage}
+              onPress={handleCheckResult}>
+              <Text style={styles.checkResultButtonText}>
+                {t.diagnose.checkButton}
+              </Text>
+            </TouchableOpacity>
+          </>
         )}
 
         {/* Analysis Loading */}
-        {analyzing && <AnalysisLoading language={language} modelReady={modelReady} />}
+        {analyzing && (
+          <AnalysisLoading language={language} modelReady={modelReady} />
+        )}
 
         {/* Analysis Result */}
         {analysisResult && selectedImage && (
           <AnalysisResult
             imageUri={selectedImage.uri}
             result={analysisResult}
-            onReset={handleReset}
+            symptoms={selectedSymptoms}
+            decision={decision}
+            onBack={handleBack}
+            onReset={handleNewCheck}
             onShare={() => {}}
             onImagePress={() => openImageViewer(selectedImage.uri)}
             onFeedback={handleFeedback}
@@ -209,15 +275,6 @@ const HomeScreen = ({route}) => {
           />
         )}
       </ScrollView>
-
-      {/* Image Picker Modal */}
-      <ImagePickerModal
-        visible={showImagePickerModal}
-        onClose={() => setShowImagePickerModal(false)}
-        onCamera={handleCamera}
-        onGallery={handleGallery}
-        language={language}
-      />
 
       {/* History Modal */}
       <HistoryModal

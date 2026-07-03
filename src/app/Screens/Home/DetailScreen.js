@@ -69,7 +69,7 @@ const DetailScreen = ({route, navigation}) => {
   return (
     <View style={styles.root}>
       <StatusBar
-        barStyle="light-content"
+        barStyle="dark-content"
         translucent
         backgroundColor="transparent"
       />

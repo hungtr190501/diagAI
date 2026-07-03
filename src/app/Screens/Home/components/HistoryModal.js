@@ -3,6 +3,7 @@ import {View, Text, TouchableOpacity, Modal, ScrollView, Image} from 'react-nati
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {styles} from '../styles';
 import {useTranslation} from '../hooks/useTranslation';
+import {getDiagnosisDecision} from '../utils/diagnosisRules';
 
 export const HistoryModal = ({
   visible,
@@ -63,10 +64,17 @@ export const HistoryModal = ({
               style={styles.historyList}
               showsVerticalScrollIndicator={false}>
               {history.map(item => {
-                // Re-translate diagnosis based on current language
+                // Recompute decision with current language so label is always correct
+                const decision = getDiagnosisDecision({
+                  selectedIndices: item.symptoms || [],
+                  result: item.result,
+                  language,
+                });
                 const originalLabel = item.result.originalDiagnosis || item.result.diagnosis;
                 const translatedDiagnosis = diseaseTranslations[originalLabel]?.[language] || item.result.diagnosis;
-                
+                const displayDiagnosis = decision?.diagnosis ?? translatedDiagnosis;
+                const displayConfidence = decision?.confidence ?? item.result.confidence;
+
                 return (
                   <TouchableOpacity
                     key={item.id}
@@ -84,7 +92,7 @@ export const HistoryModal = ({
                     </TouchableOpacity>
                     <View style={styles.historyItemContent}>
                       <Text style={styles.historyItemDiagnosis}>
-                        {translatedDiagnosis}
+                        {displayDiagnosis}
                       </Text>
                       <Text style={styles.historyItemDate}>
                         {new Date(item.timestamp).toLocaleString(language === 'vi' ? 'vi-VN' : 'en-US', {
@@ -98,7 +106,7 @@ export const HistoryModal = ({
                       <View style={styles.historyItemConfidence}>
                         <Icon name="check-circle" size={14} color="#4CAF50" />
                         <Text style={styles.historyItemConfidenceText}>
-                          {item.result.confidence}% {t.history.confidence}
+                          {displayConfidence}% {t.history.confidence}
                         </Text>
                       </View>
                     </View>

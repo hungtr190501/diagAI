@@ -75,3 +75,6 @@ ios/sourcemap.zip
 *.gguf
 *.onnx
 ios/labels.json
+
+
+*.docx

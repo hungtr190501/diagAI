@@ -1,0 +1,205 @@
+[
+  {
+    "id": "C1",
+    "section": "Tổng quan",
+    "question": "Bệnh tay chân miệng là gì?",
+    "answer": "Bệnh tay chân miệng (TCM) là bệnh truyền nhiễm cấp tính do vi rút đường ruột gây ra, biểu hiện sốt, đau họng, nổi bóng nước ở lòng bàn tay, bàn chân, miệng, gối, mông. Có thể gây biến chứng nguy hiểm như viêm não-màng não, viêm cơ tim, phù phổi cấp, thậm chí tử vong nếu không phát hiện và xử trí kịp thời.",
+    "keywords": ["tay chân miệng là gì", "bệnh tcm", "định nghĩa bệnh"]
+  },
+  {
+    "id": "C2",
+    "section": "Tổng quan",
+    "question": "Nguyên nhân gây bệnh tay chân miệng là gì?",
+    "answer": "Do vi rút đường ruột (Enterovirus), thường gặp là Coxsackievirus nhóm A, nhóm B và Enterovirus 71 (EV71). EV71 dễ gây biến chứng nặng về thần kinh, hô hấp, tuần hoàn hơn các vi rút khác.",
+    "keywords": ["nguyên nhân", "virus gây bệnh", "vi rút", "ev71", "coxsackie"]
+  },
+  {
+    "id": "C3",
+    "section": "Tổng quan",
+    "question": "Bệnh tay chân miệng thường gặp ở lứa tuổi nào?",
+    "answer": "Bệnh gặp ở mọi lứa tuổi nhưng thường nhất ở trẻ dưới 5 tuổi, đặc biệt dưới 3 tuổi. Trẻ có thể mắc bệnh nhiều lần do có nhiều chủng vi rút khác nhau.",
+    "keywords": ["độ tuổi mắc bệnh", "lứa tuổi", "trẻ mấy tuổi", "bao nhiêu tuổi"]
+  },
+  {
+    "id": "C4",
+    "section": "Tổng quan",
+    "question": "Bệnh tay chân miệng có tính chất mùa vụ như thế nào?",
+    "answer": "Bệnh xảy ra rải rác quanh năm, ở các tỉnh phía Nam thường tăng cao vào tháng 3-5 và tháng 9-12 hằng năm.",
+    "keywords": ["mùa nào", "tháng nào dễ mắc", "thời điểm dịch"]
+  },
+  {
+    "id": "C5",
+    "section": "Tổng quan",
+    "question": "Bệnh tay chân miệng lây truyền qua đường nào?",
+    "answer": "Lây chủ yếu qua đường tiêu hoá (phân - miệng) và tiếp xúc trực tiếp với dịch mũi họng, nước bọt, dịch bóng nước, vết loét hoặc phân người bệnh; qua bàn tay, đồ chơi, vật dụng nhiễm vi rút, hoặc giọt bắn khi ho, hắt hơi.",
+    "keywords": ["lây qua đường nào", "cách lây bệnh", "đường lây truyền"]
+  },
+  {
+    "id": "C6",
+    "section": "Tổng quan",
+    "question": "Người mắc bệnh có thể lây cho người khác trong bao lâu?",
+    "answer": "Thời gian ủ bệnh 3-7 ngày; lây mạnh nhất trong tuần đầu, có thể kéo dài vài tuần sau đó dù đã hết triệu chứng. Vi rút thải qua phân 2-4 tuần (có khi tới 12 tuần), qua dịch hô hấp khoảng 2 tuần.",
+    "keywords": ["lây bao lâu", "thời gian ủ bệnh", "ngày ủ bệnh"]
+  },
+  {
+    "id": "C7",
+    "section": "Tổng quan",
+    "question": "Vi rút gây bệnh có thể bị tiêu diệt bằng cách nào?",
+    "answer": "Vi rút bị diệt bởi tia cực tím, nhiệt độ cao, formaldehyt và các dung dịch khử trùng có Clo hoạt tính như Cloramin B.",
+    "keywords": ["diệt vi rút", "tiêu diệt virus", "khử khuẩn virus"]
+  },
+  {
+    "id": "C8",
+    "section": "Tổng quan",
+    "question": "Hiện đã có vắc xin phòng bệnh tay chân miệng chưa?",
+    "answer": "Hiện chưa có vắc xin phòng bệnh đặc hiệu. Phòng bệnh chủ yếu bằng vệ sinh, tránh lây qua đường tiêu hoá.",
+    "keywords": ["vắc xin", "tiêm phòng", "chích ngừa"]
+  },
+  {
+    "id": "C9",
+    "section": "Triệu chứng",
+    "question": "Triệu chứng của bệnh tay chân miệng là gì?",
+    "answer": "Sốt nhẹ, mệt mỏi, đau họng, biếng ăn; loét miệng (vết loét đỏ/bóng nước 2-3mm gây đau khi ăn, tăng tiết nước bọt); bóng nước 2-10mm ở lòng bàn tay, bàn chân, gối, mông, thường không đau, khi khô để lại vết thâm, không loét.",
+    "keywords": ["triệu chứng", "dấu hiệu bệnh", "biểu hiện bệnh"]
+  },
+  {
+    "id": "C10",
+    "section": "Triệu chứng",
+    "question": "Vì sao trẻ mắc bệnh thường bỏ ăn, bỏ bú?",
+    "answer": "Do vết loét ở miệng, lợi, lưỡi gây đau khi ăn uống và tăng tiết nước bọt, khiến trẻ đau khi nuốt, không chịu bú, chảy nước miếng, nhễu nhão.",
+    "keywords": ["bỏ ăn", "bỏ bú", "biếng ăn", "không chịu bú", "chảy nước miếng", "nhễu nhão"]
+  },
+  {
+    "id": "C11",
+    "section": "Triệu chứng",
+    "question": "Bệnh diễn tiến qua mấy giai đoạn?",
+    "answer": "Giai đoạn 1: sốt, loét miệng, hồng ban, chưa biến chứng. Giai đoạn 2: có thể có biến chứng thần kinh (run chi, giật mình, kích thích, yếu chi). Giai đoạn 3: rối loạn thần kinh thực vật nặng (mạch nhanh, khó thở, phù phổi). Giai đoạn 4: hồi phục, di chứng hoặc tử vong nếu không xử trí kịp thời.",
+    "keywords": ["giai đoạn bệnh", "diễn tiến bệnh", "4 giai đoạn"]
+  },
+  {
+    "id": "C12",
+    "section": "Triệu chứng",
+    "question": "Vì sao cần phân biệt với các bệnh khác có biểu hiện da, niêm mạc tương tự?",
+    "answer": "Một số bệnh khác cũng có bóng nước/phát ban tương tự như thuỷ đậu, Herpes simplex, nhiễm não mô cầu. Cần khám kỹ lòng bàn tay, bàn chân, mông, gối, miệng, họng ở mọi trẻ đến khám để không bỏ sót.",
+    "keywords": ["phân biệt bệnh", "thủy đậu", "herpes", "não mô cầu"]
+  },
+  {
+    "id": "C13",
+    "section": "Dấu hiệu nặng",
+    "question": "Dấu hiệu bệnh chuyển nặng là gì?",
+    "answer": "Sốt cao liên tục khó hạ (trên 2 ngày hoặc ≥39°C); giật mình, chới với, hốt hoảng, thất thần; run chi, đi loạng choạng; nôn ói nhiều, lừ đừ, quấy khóc vô cớ; co giật, khó thở, tím tái. Nặng nhất có thể ngưng tim, ngưng thở.",
+    "keywords": ["dấu hiệu nặng", "chuyển nặng", "cảnh báo nguy hiểm"]
+  },
+  {
+    "id": "C14",
+    "section": "Dấu hiệu nặng",
+    "question": "Bệnh được phân độ lâm sàng như thế nào?",
+    "answer": "Độ 1: chỉ phát ban/loét miệng, chưa biến chứng. Độ 2a: giật mình <2 lần/30 phút hoặc sốt >2 ngày/≥39°C kèm nôn ói, lừ đừ. Độ 2b: giật mình ghi nhận lúc khám hoặc ≥2 lần/30 phút, có thể kèm sốt cao không đáp ứng thuốc, mạch nhanh, run chi, yếu liệt chi. Độ 3: mạch >170 lần/phút, thở nhanh/khó thở, SpO2 <94%. Độ 4: ngưng thở, tím tái, SpO2 <92%, sốc.",
+    "keywords": ["phân độ lâm sàng", "độ 1 độ 2 độ 3 độ 4", "mức độ nặng"]
+  },
+  {
+    "id": "C15",
+    "section": "Dấu hiệu nặng",
+    "question": "Các biến chứng nguy hiểm của bệnh là gì?",
+    "answer": "Viêm màng não, viêm não-màng não, liệt mềm cấp, viêm cơ tim, phù phổi cấp; có thể phối hợp nhiều biến chứng, diễn tiến rất nhanh (có thể trong 24 giờ), thường do EV71 gây ra.",
+    "keywords": ["biến chứng", "viêm não", "viêm cơ tim", "phù phổi"]
+  },
+  {
+    "id": "C16",
+    "section": "Dấu hiệu nặng",
+    "question": "Biến chứng viêm não - màng não biểu hiện như thế nào?",
+    "answer": "Thường không mê sâu; biểu hiện đầu là quấy khóc, ngủ nhiều, hoảng hốt, giật mình, run chi, yếu chi, đi đứng không vững, có thể diễn tiến nhanh đến co giật, suy hô hấp, sốc thần kinh. Vẫn có thể xảy ra dù bóng nước trên da đã khô.",
+    "keywords": ["viêm não màng não", "biểu hiện thần kinh"]
+  },
+  {
+    "id": "C17",
+    "section": "Dấu hiệu nặng",
+    "question": "Dấu hiệu giật mình có ý nghĩa gì?",
+    "answer": "Giật mình, run chi là dấu hiệu gợi ý biến chứng thần kinh, cần theo dõi sát số lần giật mình trong 30 phút và các dấu hiệu kèm theo (ngủ gà, mạch nhanh) để phân độ và xử trí kịp thời.",
+    "keywords": ["giật mình", "run chi", "ý nghĩa giật mình"]
+  },
+  {
+    "id": "C18",
+    "section": "Dấu hiệu nặng",
+    "question": "Vì sao cần lưu ý đặc biệt với trẻ sốt cao?",
+    "answer": "Trẻ mắc TCM thường chỉ sốt nhẹ; biến chứng nặng hay xảy ra lúc sốt cao nhất, nên khi sốt cao liên tục khó hạ cần cảnh giác và theo dõi sát dấu hiệu thần kinh đi kèm.",
+    "keywords": ["sốt cao", "tại sao sốt cao nguy hiểm"]
+  },
+  {
+    "id": "C19",
+    "section": "Phòng chống",
+    "question": "Nguyên tắc chung trong phòng chống bệnh là gì?",
+    "answer": "Chưa có vắc xin nên phòng bệnh chủ yếu bằng vệ sinh đường tiêu hoá và giọt bắn, theo nguyên tắc '3 sạch': ăn uống sạch, ở sạch, bàn tay và đồ chơi sạch; phát hiện sớm để cách ly kịp thời.",
+    "keywords": ["nguyên tắc phòng bệnh", "3 sạch", "phòng ngừa"]
+  },
+  {
+    "id": "C20",
+    "section": "Phòng chống",
+    "question": "Cách phòng bệnh tại gia đình và cộng đồng như thế nào?",
+    "answer": "Rửa tay xà phòng thường xuyên; khử trùng đồ chơi, sàn nhà bằng Cloramin B 2%; ăn chín uống sôi; che miệng khi ho/hắt hơi; không dùng chung vật dụng cá nhân; cách ly trẻ bệnh tại nhà 10-14 ngày (ít nhất 7 ngày đến khi hết bóng nước, loét miệng); theo dõi các trẻ khác trong nhà.",
+    "keywords": ["phòng bệnh tại nhà", "phòng bệnh gia đình", "rửa tay"]
+  },
+  {
+    "id": "C21",
+    "section": "Phòng chống",
+    "question": "Cách pha và sử dụng dung dịch Cloramin B để khử khuẩn?",
+    "answer": "Pha khoảng 100-200g Cloramin B 25% trong 10 lít nước (nồng độ hoạt tính ~0,5-2%), nên pha và dùng trong ngày. Ngâm đồ chơi, vật dụng khoảng 15 phút rồi rửa lại bằng nước sạch, lau khô hoặc phơi nắng.",
+    "keywords": ["pha cloramin b", "dung dịch khử trùng", "pha nước tẩy"]
+  },
+  {
+    "id": "C22",
+    "section": "Phòng chống",
+    "question": "Phòng bệnh tại trường mầm non, mẫu giáo cần làm gì?",
+    "answer": "Vệ sinh phòng học, nhà bếp, khử khuẩn bằng Cloramin B 2%; rửa đồ chơi rồi phơi khô; đảm bảo nước sạch, xà phòng cho học sinh; giáo viên giữ vệ sinh cá nhân; trẻ bệnh nghỉ học đến khi hết loét miệng, bóng nước; báo ngay cơ sở y tế khi có ca nghi ngờ.",
+    "keywords": ["phòng bệnh trường học", "mầm non", "mẫu giáo"]
+  },
+  {
+    "id": "C23",
+    "section": "Phòng chống",
+    "question": "Phòng bệnh tại các cơ sở y tế như thế nào?",
+    "answer": "Cách ly bệnh nhân theo nhóm bệnh; nhân viên y tế đeo khẩu trang, sát khuẩn tay trước/sau chăm sóc; mặc đồ bảo hộ khi làm thủ thuật có nguy cơ giọt bắn; khử khuẩn bề mặt bằng Cloramin B 2%.",
+    "keywords": ["phòng bệnh bệnh viện", "cơ sở y tế"]
+  },
+  {
+    "id": "C24",
+    "section": "Khi nào đến viện",
+    "question": "Khi có dấu hiệu gì thì phải đưa trẻ đến ngay bệnh viện?",
+    "answer": "Đưa trẻ đến cơ sở y tế ngay khi: sốt cao liên tục khó hạ (>2 ngày hoặc ≥39°C); giật mình, run chi, đi loạng choạng; hoảng hốt, thất thần; nôn ói nhiều, lừ đừ, quấy khóc, khó ngủ; co giật, khó thở, tím tái; mạch nhanh bất thường, vã mồ hôi; yếu/liệt chi, thay đổi giọng nói, nuốt sặc. Đây là dấu hiệu bệnh có thể đã chuyển nặng, không nên tự điều trị tại nhà.",
+    "keywords": ["khi nào đi viện", "dấu hiệu đi khám", "đưa trẻ đi bệnh viện", "cần nhập viện"]
+  },
+  {
+    "id": "C25",
+    "section": "Khi nào đến viện",
+    "question": "Vì sao cần đưa trẻ đến bệnh viện trong 6 giờ đầu khi nghi biến chứng thần kinh?",
+    "answer": "Biến chứng viêm não-màng não có thể diễn tiến rất nhanh (trong 24 giờ). Khi trẻ quấy khóc, ngủ nhiều, hoảng hốt, giật mình, run chi, yếu chi, đi đứng không vững, cần đưa đến bệnh viện trong vòng 6 giờ đầu để can thiệp kịp thời.",
+    "keywords": ["6 giờ đầu", "biến chứng thần kinh", "cấp cứu"]
+  },
+  {
+    "id": "C26",
+    "section": "Khi nào đến viện",
+    "question": "Trường hợp bệnh nhẹ thì điều trị như thế nào?",
+    "answer": "Trên 90% trẻ tự khỏi, chỉ cần chăm sóc tại nhà (độ 1): cách ly tại nhà 7-10 ngày; hạ sốt Paracetamol 10-15mg/kg/lần mỗi 4-6 giờ khi sốt; ăn thức ăn lỏng dễ tiêu; vệ sinh răng miệng, da sạch sẽ, không cậy vỡ bóng nước; tái khám mỗi 1-2 ngày trong 8-10 ngày đầu; đưa đi viện ngay nếu có dấu hiệu bất thường.",
+    "keywords": ["điều trị tại nhà", "chăm sóc tại nhà", "hạ sốt", "paracetamol"]
+  },
+  {
+    "id": "C27",
+    "section": "Khi nào đến viện",
+    "question": "Bệnh có thuốc điều trị đặc hiệu không?",
+    "answer": "Chưa có thuốc điều trị đặc hiệu; điều trị chủ yếu là hạ sốt, giảm đau, bù nước, dinh dưỡng, vệ sinh và theo dõi sát biến chứng. Trường hợp có biến chứng (độ 2 trở lên) cần nhập viện, có thể cần thở oxy, an thần, IVIG, thuốc vận mạch, hồi sức tích cực.",
+    "keywords": ["thuốc điều trị", "thuốc đặc hiệu", "điều trị bằng gì"]
+  },
+  {
+    "id": "C28",
+    "section": "Khi nào đến viện",
+    "question": "Trẻ mắc bệnh cần cách ly trong bao lâu?",
+    "answer": "Cách ly tại nhà, không đến lớp hoặc nơi đông người khoảng 7-10 ngày, hoặc đến khi hết các bóng nước và loét miệng.",
+    "keywords": ["cách ly bao lâu", "nghỉ học bao lâu", "kiêng bao lâu"]
+  },
+  {
+    "id": "C29",
+    "section": "Khi nào đến viện",
+    "question": "Báo cáo, giám sát bệnh được quy định như thế nào?",
+    "answer": "TCM thuộc nhóm bệnh truyền nhiễm nguy hiểm nhóm B, phải giám sát và báo cáo theo quy định Bộ Y tế. Ổ dịch được xác định khi có từ 2 ca bệnh trở lên trong 7 ngày liên quan dịch tễ, kết thúc khi 14 ngày không có ca mới.",
+    "keywords": ["báo cáo dịch", "giám sát dịch", "ổ dịch"]
+  }
+]

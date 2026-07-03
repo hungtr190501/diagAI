@@ -130,7 +130,7 @@ const SessionListScreen = ({navigation}) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#216f67" />
+      <StatusBar barStyle="dark-content" backgroundColor="#216f67" />
       <LinearGradient
         colors={['#216f67', '#31a86f']}
         style={[styles.header, {paddingTop: insets.top + 10}]}>

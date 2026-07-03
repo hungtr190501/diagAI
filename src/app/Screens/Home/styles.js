@@ -195,6 +195,325 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
 
+  // ===== DIAGNOSE FLOW: SECTION TITLES =====
+  diagSectionBlock: {
+    marginBottom: 26,
+  },
+  diagSectionTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#1a2e25',
+    marginBottom: 6,
+  },
+  diagSectionNote: {
+    fontSize: 12.5,
+    color: '#5a6c7d',
+    lineHeight: 18,
+    marginBottom: 14,
+  },
+
+  // ===== DIAGNOSE FLOW: UPLOAD BOX =====
+  uploadBox: {
+    borderWidth: 1.5,
+    borderColor: '#8fb9e8',
+    borderStyle: 'dashed',
+    borderRadius: 16,
+    backgroundColor: '#f4f8fd',
+    paddingVertical: 28,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+  },
+  uploadIconWrapper: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    backgroundColor: '#e3edfb',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+  },
+  uploadTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#233043',
+    marginBottom: 4,
+  },
+  uploadSubtitle: {
+    fontSize: 12.5,
+    color: '#191919',
+    marginBottom: 16,
+  },
+  uploadButtonsRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  uploadButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#e3edfb',
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  uploadButtonText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#2f6fb5',
+  },
+
+  // ===== DIAGNOSE FLOW: IMAGE PREVIEW =====
+  imagePreviewWrap: {
+    alignItems: 'center',
+  },
+  imagePreviewPhoto: {
+    width: 220,
+    height: 220,
+    borderRadius: 16,
+    backgroundColor: '#eee',
+  },
+  retakeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: '#f0f3f7',
+    borderWidth: 1,
+    borderColor: '#dfe4ea',
+  },
+  retakeButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#546174',
+  },
+
+  // ===== DIAGNOSE FLOW: SYMPTOM CHECKLIST =====
+  symptomList: {
+    gap: 10,
+  },
+  symptomChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1.5,
+    borderColor: '#dfe4ea',
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    backgroundColor: '#fff',
+  },
+  symptomChipSelected: {
+    borderColor: '#31a86f',
+    backgroundColor: '#eefaf3',
+  },
+  symptomCheckbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: '#c7cdd6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#fff',
+  },
+  symptomCheckboxSelected: {
+    borderColor: '#31a86f',
+    backgroundColor: '#31a86f',
+  },
+  symptomText: {
+    flex: 1,
+    fontSize: 13.5,
+    color: '#2c3e50',
+    fontWeight: '600',
+    lineHeight: 19,
+  },
+  symptomTextSelected: {
+    color: '#1a5c3e',
+  },
+
+  // ===== DIAGNOSE FLOW: CHECK RESULT BUTTON =====
+  checkResultButton: {
+    borderRadius: 14,
+    paddingVertical: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  checkResultButtonActive: {
+    backgroundColor: '#1565C0',
+  },
+  checkResultButtonDisabled: {
+    backgroundColor: '#ccd3da',
+  },
+  checkResultButtonText: {
+    fontSize: 15.5,
+    fontWeight: '700',
+    color: '#fff',
+  },
+
+  // ===== DIAGNOSE FLOW: SYMPTOMS SHOWN UNDER THE DIAGNOSIS NAME =====
+  diagnosisSymptomsList: {
+    marginTop: 12,
+    gap: 6,
+  },
+  diagnosisSymptomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#EEEEEE',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#BDBDBD',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  diagnosisSymptomText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#212121',
+    lineHeight: 20,
+    fontWeight: '500',
+  },
+
+  // ===== DIAGNOSE FLOW: SEVERITY / WARNING / CLINIC BANNERS =====
+  severeBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#FDECEA',
+    borderWidth: 1,
+    borderColor: 'rgba(198,40,40,0.25)',
+    padding: 14,
+    borderRadius: 10,
+    gap: 10,
+    marginBottom: 16,
+  },
+  severeBannerText: {
+    flex: 1,
+    fontSize: 13.5,
+    color: '#C62828',
+    fontWeight: '600',
+    lineHeight: 19,
+  },
+  warningBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#FFF3E0',
+    borderWidth: 1,
+    borderColor: 'rgba(230,81,0,0.25)',
+    padding: 14,
+    borderRadius: 10,
+    gap: 10,
+    marginBottom: 16,
+  },
+  warningBannerText: {
+    flex: 1,
+    fontSize: 13.5,
+    color: '#E65100',
+    fontWeight: '600',
+    lineHeight: 19,
+  },
+  clinicBanner: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#E3F2FD',
+    borderWidth: 1,
+    borderColor: 'rgba(21,101,192,0.25)',
+    padding: 14,
+    borderRadius: 10,
+    gap: 10,
+    marginBottom: 16,
+  },
+  clinicBannerText: {
+    flex: 1,
+    fontSize: 13.5,
+    color: '#1565C0',
+    fontWeight: '600',
+    lineHeight: 19,
+  },
+  findClinicButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#1565C0',
+    borderRadius: 10,
+    paddingVertical: 13,
+    marginBottom: 16,
+  },
+  findClinicButtonText: {
+    fontSize: 14.5,
+    fontWeight: '700',
+    color: '#fff',
+  },
+
+  // ===== DIAGNOSE FLOW: SELECTED SYMPTOMS (RESULT SCREEN) =====
+  selectedSymptomsBox: {
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    padding: 14,
+    marginBottom: 16,
+  },
+  selectedSymptomsTitle: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#333',
+    marginBottom: 8,
+  },
+  selectedSymptomRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    marginBottom: 6,
+  },
+  selectedSymptomText: {
+    flex: 1,
+    fontSize: 12.5,
+    color: '#4a5a6a',
+    lineHeight: 18,
+  },
+
+  // ===== DIAGNOSE FLOW: BACK / NEW CHECK BUTTONS =====
+  backNewRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+  },
+  backButton: {
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+    borderRadius: 10,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  backButtonText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#666',
+  },
+  newCheckButton: {
+    flex: 1,
+    backgroundColor: '#1565C0',
+    borderRadius: 10,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  newCheckButtonText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#fff',
+  },
+
   // ===== ACTION BUTTONS ROW =====
   actionButtonsRow: {
     flexDirection: 'row',
@@ -531,6 +850,8 @@ export const styles = StyleSheet.create({
     backgroundColor: '#F5F5F5',
     borderRadius: 10,
     padding: 14,
+    // padbingBottom: 16,
+    marginBottom: 16,
   },
   predictionsLabel: {
     fontSize: 15,

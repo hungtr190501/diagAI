@@ -38,7 +38,7 @@ export default function ProfileScreen() {
 
   return (
     <View style={[styles.safeArea]}>
-      <TopNavigation title="Thông tin" navigation={RootNavigation} />
+      <TopNavigation title="Giới thiệu" />
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}>
@@ -53,13 +53,26 @@ export default function ProfileScreen() {
 
           <Text style={styles.appTitle}>Ứng dụng Diag AI</Text>
           <Text style={styles.appDescription}>
-            Hỗ trợ chuẩn đoán bệnh tay chân miệng{'\n'}trên trẻ em
+            Hỗ trợ chẩn đoán và tư vấn bệnh tay chân miệng cho trẻ em
           </Text>
 
           <View style={styles.versionContainer}>
             <MaterialIcons name="info-outline" size={16} color="#666" />
             <Text style={styles.versionText}>Phiên bản: {appVersion}</Text>
           </View>
+        </View>
+
+        {/* Mission Section */}
+        <View style={styles.appInfoCard}>
+          <View style={styles.missionIconWrapper}>
+            <MaterialIcons name="favorite" size={22} color="#1565C0" />
+          </View>
+          <Text style={styles.missionTitle}>Sứ mệnh của chúng tôi</Text>
+          <Text style={styles.missionText}>
+            Hỗ trợ người dân ở vùng sâu vùng xa, nơi không có sóng điện thoại và
+            internet có thể biết thông tin và chẩn đoán ban đầu về bệnh tay chân
+            miệng ở trẻ em, nhằm giảm bùng phát sinh và nguy cơ tử vong cho trẻ.
+          </Text>
         </View>
 
         {/* Authors Section */}
@@ -96,6 +109,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    paddingBottom: 70,
     backgroundColor: '#f8f9fa',
   },
   scrollView: {
@@ -145,6 +159,41 @@ const styles = StyleSheet.create({
     color: '#666',
     marginLeft: 6,
     fontWeight: '500',
+  },
+  missionCard: {
+    backgroundColor: '#fff',
+    marginHorizontal: 20,
+    marginTop: 20,
+    borderRadius: 16,
+    padding: 20,
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: {width: 0, height: 2},
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+  },
+  missionIconWrapper: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#E3F2FD',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 10,
+  },
+  missionTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1565C0',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  missionText: {
+    fontSize: 13.5,
+    color: '#555',
+    textAlign: 'center',
+    lineHeight: 20,
   },
   authorsSection: {
     marginTop: 24,

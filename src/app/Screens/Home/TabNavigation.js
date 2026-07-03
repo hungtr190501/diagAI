@@ -75,11 +75,6 @@ const AnimatedTabIcon = ({focused, icon, label, image}) => {
     }
   }, [focused]);
 
-  const backgroundColor = animatedValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['rgba(192, 215, 205, 0.14)', 'rgba(75, 199, 137, 0.14)'],
-  });
-
   const shadowOpacity = shadowAnimValue.interpolate({
     inputRange: [0, 1],
     outputRange: [0, 0.15],
@@ -95,12 +90,24 @@ const AnimatedTabIcon = ({focused, icon, label, image}) => {
     outputRange: [0, 4],
   });
 
+  const borderColor = animatedValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['rgba(49, 168, 111, 0)', 'rgba(49, 168, 111, 0.35)'],
+  });
+
+  const backgroundColor = animatedValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['rgba(49, 168, 111, 0)', 'rgba(75, 199, 137, 0.10)'],
+  });
+
   return (
     <Animated.View
       style={[
         styles.tabIconContainer,
         {
           backgroundColor,
+          borderWidth: focused ? 1 : 0,
+          borderColor,
           transform: [{translateY: translateYValue}, {scale: scaleValue}],
           ...(isAndroid
             ? {shadowOpacity: 0, shadowRadius: 0, elevation: 0}
@@ -219,30 +226,30 @@ export default function TabNavigation() {
           route.name === 'BottomTabNavigator' ? {display: 'none'} : undefined,
       })}>
       <Tab.Screen
-        name="Tuyên truyền"
+        name="Trang chủ"
         component={TuyenTruyenScreen}
         options={{
-          tabBarLabel: 'Tuyên truyền',
+          tabBarLabel: 'Trang chủ',
           tabBarIcon: ({focused}) => (
             <AnimatedTabIcon
               focused={focused}
-              icon={'book-open'}
-              label={'Tuyên truyền'}
+              icon={'home'}
+              label={'Trang chủ'}
             />
           ),
         }}
       />
       <Tab.Screen
-        name="Chuẩn đoán"
+        name="Chẩn đoán"
         component={HomeScreen}
         initialParams={{data: []}}
         options={{
-          tabBarLabel: 'Chuẩn đoán',
+          tabBarLabel: 'Chẩn đoán',
           tabBarIcon: ({focused}) => (
             <AnimatedTabIcon
               focused={focused}
               icon={'activity'}
-              label={'Chuẩn đoán'}
+              label={'Chẩn đoán'}
             />
           ),
         }}
@@ -263,15 +270,15 @@ export default function TabNavigation() {
         }}
       />
       <Tab.Screen
-        name="Thông tin"
+        name="Giới thiệu"
         component={ProfileScreen}
         options={{
-          tabBarLabel: 'Thông tin',
+          tabBarLabel: 'Giới thiệu',
           tabBarIcon: ({focused}) => (
             <AnimatedTabIcon
               focused={focused}
               icon={'info'}
-              label={'Thông tin'}
+              label={'Giới thiệu'}
             />
           ),
         }}
@@ -306,8 +313,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 15,
     paddingBottom: Platform.OS === 'ios' ? 15 : 8,
     paddingTop: 8,
-    borderTopWidth: 0.5,
-    borderTopColor: 'rgba(0,0,0,0.05)',
   },
   tabBarContent: {
     flexDirection: 'row',
@@ -362,16 +367,16 @@ const styles = StyleSheet.create({
     }),
   },
   tabLabel: {
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '800',
     marginTop: 3,
     color: '#31a86f',
   },
   tabLabelInactive: {
-    fontSize: 10,
-    fontWeight: '500',
+    fontSize: 12,
+    fontWeight: '700',
     marginTop: 3,
-    color: 'rgba(33, 111, 103, 0.55)',
+    color: 'rgba(33, 111, 103, 0.65)',
     letterSpacing: 0.2,
   },
   activeDot: {

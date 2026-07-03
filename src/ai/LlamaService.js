@@ -21,6 +21,81 @@ class LlamaServiceClass {
     this.usingGpu = false;
   }
 
+  _buildInitAttempts(modelPath) {
+    const isIOS = Platform.OS === 'ios';
+
+    if (isIOS) {
+      return [
+        {
+          name: 'ios-metal-default',
+          config: {
+            model: modelPath,
+            use_mlock: false,
+            use_mmap: true,
+            n_ctx: 1024,
+            n_threads: 6,
+            n_batch: 384,
+            n_gpu_layers: 99,
+          },
+          usingGpu: true,
+        },
+      ];
+    }
+
+    return [
+      {
+        name: 'android-gpu-balanced',
+        config: {
+          model: modelPath,
+          use_mlock: false,
+          use_mmap: true,
+          n_ctx: 768,
+          n_threads: 4,
+          n_batch: 96,
+          n_gpu_layers: 32,
+        },
+        usingGpu: true,
+      },
+      {
+        name: 'android-cpu-balanced',
+        config: {
+          model: modelPath,
+          use_mlock: false,
+          use_mmap: true,
+          n_ctx: 768,
+          n_threads: 5,
+          n_batch: 128,
+          n_gpu_layers: 0,
+        },
+        usingGpu: false,
+      },
+      {
+        name: 'android-cpu-safe',
+        config: {
+          model: modelPath,
+          use_mlock: false,
+          use_mmap: true,
+          n_ctx: 512,
+          n_threads: 4,
+          n_batch: 64,
+          n_gpu_layers: 0,
+        },
+        usingGpu: false,
+      },
+    ];
+  }
+
+  _normalizeMessages(messages) {
+    if (!Array.isArray(messages)) return [];
+
+    return messages
+      .map(m => ({
+        role: typeof m?.role === 'string' ? m.role : 'user',
+        content: typeof m?.content === 'string' ? m.content : '',
+      }))
+      .filter(m => m.content.trim().length > 0);
+  }
+
   isReady() {
     return this.context !== null;
   }
@@ -58,43 +133,36 @@ class LlamaServiceClass {
     console.log('[Llama] Loading:', modelPath);
     const t0 = Date.now();
 
-    const isIOS = Platform.OS === 'ios';
-    const baseConfig = {
-      model: modelPath,
-      use_mlock: false,
-      use_mmap: true,
-      n_ctx: 1024,
-      n_threads: isIOS ? 6 : 4,
-      n_batch: isIOS ? 512 : 128,
-      n_gpu_layers: 99, // Metal on iOS; Vulkan on Android if supported
-    };
+    const attempts = this._buildInitAttempts(modelPath);
+    let lastError = null;
 
-    try {
-      this.context = await initLlama(baseConfig);
-      this.usingGpu = true;
-      console.log('[Llama] GPU init success');
-    } catch (gpuErr) {
-      if (isIOS) throw gpuErr; // Metal should always work on iOS device
-      console.warn('[Llama] GPU unavailable, falling back to CPU:', gpuErr?.message);
-      this.context = await initLlama({
-        ...baseConfig,
-        n_gpu_layers: 0,
-        n_threads: 6,   // more threads → faster prefill on big-core Android CPUs
-        n_batch: 256,   // larger batch → fewer decode iterations
-      });
-      this.usingGpu = false;
-      console.log('[Llama] CPU mode: threads=6 batch=256');
+    for (const attempt of attempts) {
+      try {
+        this.context = await initLlama(attempt.config);
+        this.usingGpu = attempt.usingGpu;
+        console.log('[Llama] Init success:', attempt.name);
+        break;
+      } catch (err) {
+        lastError = err;
+        console.warn('[Llama] Init failed:', attempt.name, err?.message);
+      }
+    }
+
+    if (!this.context) {
+      throw lastError ?? new Error('[Llama] Failed to initialize context');
     }
 
     this.currentModelPath = modelPath;
     console.log('[Llama] Ready in', Date.now() - t0, 'ms');
 
     onStatus?.('warmup');
-    const msgs = warmupMessages ?? [{role: 'user', content: 'Xin chào'}];
+    const msgs =
+      this._normalizeMessages(warmupMessages) ||
+      [{role: 'user', content: 'Xin chào'}];
     try {
       await this.context.completion(
         {
-          messages: msgs.map(m => ({role: m.role, content: m.content})),
+          messages: msgs,
           n_predict: 1,
           temperature: 0.1,
           stop: [...STOP_WORDS],
@@ -108,18 +176,37 @@ class LlamaServiceClass {
   async complete(messages, onToken) {
     if (!this.context) throw new Error('[Llama] Not initialized');
 
-    return this.context.completion(
+    const promptMessages = this._normalizeMessages(messages);
+    if (promptMessages.length === 0) {
+      throw new Error('[Llama] Empty prompt messages');
+    }
+
+    let streamedAnyToken = false;
+
+    const result = await this.context.completion(
       {
-        messages: messages.map(m => ({role: m.role, content: m.content})),
-        n_predict: this.usingGpu ? 512 : 200, // cap Android CPU at 200 tokens (matches system prompt)
+        messages: promptMessages,
+        n_predict: this.usingGpu ? 384 : 160,
         temperature: 0.7,
         top_p: 0.9,
         stop: [...STOP_WORDS],
       },
       data => {
-        if (onToken) onToken(data.token);
+        const token = typeof data?.token === 'string' ? data.token : '';
+        if (!token) return;
+        streamedAnyToken = true;
+        if (onToken) onToken(token);
       },
     );
+
+    if (!streamedAnyToken) {
+      const fallbackText = typeof result?.text === 'string' ? result.text : '';
+      if (fallbackText && onToken) {
+        onToken(fallbackText);
+      }
+    }
+
+    return result;
   }
 
   async stopCompletion() {

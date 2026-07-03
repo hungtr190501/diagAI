@@ -38,12 +38,14 @@ export const useHistory = () => {
   };
 
   // Add to history
-  const addToHistory = async (imageData, result) => {
+  const addToHistory = async (imageData, result, symptoms = [], decision = null) => {
     const historyItem = {
       id: Date.now().toString(),
       timestamp: new Date().toISOString(),
       image: imageData,
       result: result,
+      symptoms: symptoms,
+      decision: decision,
     };
     const newHistory = [historyItem, ...history];
     await saveHistory(newHistory);

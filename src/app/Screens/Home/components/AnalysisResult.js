@@ -9,7 +9,10 @@ import {useTranslation} from '../hooks/useTranslation';
 export const AnalysisResult = ({
   imageUri,
   result,
+  symptoms = [],
+  decision = null,
   onReset,
+  onBack,
   onShare,
   onImagePress,
   onFeedback,
@@ -26,25 +29,17 @@ export const AnalysisResult = ({
     return null;
   }
 
+  // The displayed diagnosis/confidence can be overridden by the symptom +
+  // model decision rules (see utils/diagnosisRules.js).
+  const displayDiagnosis = decision?.diagnosis ?? result.diagnosis;
+  const displayConfidence = decision?.confidence ?? result.confidence;
+  const showPredictions = decision?.showPredictions !== false;
+  const mode = decision?.mode || 'normal';
+
   const correctionOptions = [
-    {
-      id: 'hand_foot_mouth',
-      label:
-        language === 'vi'
-          ? 'Bệnh tay chân miệng'
-          : 'Hand, Foot and Mouth Disease',
-    },
-    {
-      id: 'skin_disease',
-      label:
-        language === 'vi'
-          ? 'Bệnh da liễu ngoài tay chân miệng'
-          : 'Skin Disease (not Hand, Foot and Mouth)',
-    },
-    {
-      id: 'healthy',
-      label: language === 'vi' ? 'Khỏe mạnh' : 'Healthy',
-    },
+    {id: 'hand_foot_mouth', label: t.result.correctionHandFootMouth},
+    {id: 'skin_disease', label: t.result.correctionSkinDisease},
+    {id: 'healthy', label: t.result.correctionHealthy},
   ];
 
   const handleFeedback = isAccurate => {
@@ -68,7 +63,7 @@ export const AnalysisResult = ({
     if (selectedCorrection) {
       // Mark feedback as given first to update UI immediately
       setFeedbackGiven(true);
-      
+
       // Save to storage and call callback
       if (onFeedback) {
         onFeedback(false, selectedCorrection);
@@ -77,11 +72,8 @@ export const AnalysisResult = ({
       // Show toast message
       Toast.show({
         type: 'success',
-        text1: language === 'vi' ? 'Cảm ơn bạn!' : 'Thank you!',
-        text2:
-          language === 'vi'
-            ? 'Phản hồi của bạn đã được ghi nhận'
-            : 'Your feedback has been recorded',
+        text1: t.result.feedbackToastTitle,
+        text2: t.result.feedbackToastDesc,
         position: 'top',
         visibilityTime: 2500,
         topOffset: 60,
@@ -112,188 +104,243 @@ export const AnalysisResult = ({
 
         <View style={styles.diagnosisContainer}>
           <Text style={styles.diagnosisLabel}>{t.result.diagnosis}</Text>
-          <Text style={styles.diagnosisText}>{result.diagnosis}</Text>
+          <Text style={styles.diagnosisText}>{displayDiagnosis}</Text>
           <View style={styles.confidenceContainer}>
             <Text style={styles.confidenceLabel}>{t.result.confidence}</Text>
-            <Text style={styles.confidenceValue}>{result.confidence}%</Text>
+            <Text style={styles.confidenceValue}>{displayConfidence}%</Text>
           </View>
+
+          {/* Selected symptoms, shown right under the diagnosis */}
+          {/* {symptoms && symptoms.length > 0 && (
+            <View style={styles.diagnosisSymptomsList}>
+              {symptoms.map((s, index) => (
+                <View key={index} style={styles.diagnosisSymptomRow}>
+                  <Text style={styles.predictionLabel}>
+                    {t.diagnose.symptoms[s] ?? s}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )} */}
         </View>
 
-        {/* All Predictions */}
-        {result.predictions && result.predictions.length > 0 && (
+        {symptoms && symptoms.length > 0 && (
           <View style={styles.predictionsContainer}>
-            <Text style={styles.predictionsLabel}>
-              {language === 'vi' ? 'Kết quả:' : 'Other Results:'}
-            </Text>
-            {result.predictions.map((pred, index) => (
+            <Text style={styles.predictionsLabel}>{t.diagnose.Symptoms}</Text>
+            {symptoms.map((s, index) => (
               <View key={index} style={styles.predictionItem}>
-                <Text style={styles.predictionLabel}>{pred.label}</Text>
-                <Text style={styles.predictionConfidence}>
-                  {pred.confidence}%
+                  {/* <Icon name="circle-medium" size={16} color="#2E7D32" /> */}
+                <Text style={styles.predictionLabel}>
+                  {t.diagnose.symptoms[s] ?? s}
                 </Text>
               </View>
             ))}
           </View>
         )}
+
+        {/* Severe HFMD: urgent banner */}
+        {mode === 'severe' && (
+          <View style={styles.severeBanner}>
+            <Icon name="alert-octagon" size={20} color="#C62828" />
+            <Text style={styles.severeBannerText}>{t.result.severeBanner}</Text>
+          </View>
+        )}
+
+        {/* Danger symptoms but model confidence below threshold */}
+        {mode === 'danger-warning' && (
+          <View style={styles.warningBanner}>
+            <Icon name="alert" size={20} color="#E65100" />
+            <Text style={styles.warningBannerText}>
+              {t.result.warningBanner}
+            </Text>
+          </View>
+        )}
+
+        {/* Rash/blisters: confident HFMD */}
+        {mode === 'clinic' && (
+          <View style={styles.clinicBanner}>
+            <Icon name="hand-back-right-outline" size={20} color="#1565C0" />
+            <Text style={styles.clinicBannerText}>{t.result.clinicBanner}</Text>
+          </View>
+        )}
+
+        {/* All Predictions */}
+        {/* {showPredictions &&
+          result.predictions &&
+          result.predictions.length > 0 && (
+            <View style={styles.predictionsContainer}>
+              <Text style={styles.predictionsLabel}>
+                {t.result.predictions}
+              </Text>
+              {result.predictions.map((pred, index) => (
+                <View key={index} style={styles.predictionItem}>
+                  <Text style={styles.predictionLabel}>{pred.label}</Text>
+                  <Text style={styles.predictionConfidence}>
+                    {pred.confidence}%
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )} */}
         {showFeedback && (
           <View style={styles.feedbackContainer}>
             <View style={styles.feedbackHeader}>
-            <View style={styles.feedbackIconWrapper}>
-              <Icon name="comment-question-outline" size={20} color="#1565C0" />
+              <View style={styles.feedbackIconWrapper}>
+                <Icon
+                  name="comment-question-outline"
+                  size={20}
+                  color="#1565C0"
+                />
+              </View>
+              <Text style={styles.feedbackQuestion}>
+                {t.result.feedbackQuestion}
+              </Text>
             </View>
-            <Text style={styles.feedbackQuestion}>
-              {language === 'vi'
-                ? 'Kết quả này có chính xác không?'
-                : 'Is this result accurate?'}
-            </Text>
-          </View>
-          <View style={styles.feedbackButtons}>
-            <TouchableOpacity
-              style={[
-                styles.feedbackButton,
-                selectedFeedback === false &&
-                  styles.feedbackButtonSelectedNegative,
-                feedbackGiven &&
-                  selectedFeedback !== false &&
-                  styles.feedbackButtonDisabled,
-              ]}
-              onPress={() => handleFeedback(false)}
-              disabled={feedbackGiven}>
-              <Icon
-                name={
-                  selectedFeedback === false
-                    ? 'close-circle'
-                    : 'close-circle-outline'
-                }
-                size={24}
-                color={
-                  selectedFeedback === false
-                    ? '#F44336'
-                    : feedbackGiven
-                    ? '#ccc'
-                    : '#F44336'
-                }
-              />
-              <Text
+            <View style={styles.feedbackButtons}>
+              <TouchableOpacity
                 style={[
-                  styles.feedbackButtonText,
+                  styles.feedbackButton,
                   selectedFeedback === false &&
-                    styles.feedbackButtonTextSelectedNegative,
+                    styles.feedbackButtonSelectedNegative,
                   feedbackGiven &&
                     selectedFeedback !== false &&
-                    styles.feedbackButtonTextDisabled,
-                ]}>
-                {language === 'vi' ? 'Không chính xác' : 'Not Accurate'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.feedbackButton,
-                selectedFeedback === true && styles.feedbackButtonSelected,
-                feedbackGiven &&
-                  selectedFeedback !== true &&
-                  styles.feedbackButtonDisabled,
-              ]}
-              onPress={() => handleFeedback(true)}
-              disabled={feedbackGiven}>
-              <Icon
-                name={
-                  selectedFeedback === true
-                    ? 'check-circle'
-                    : 'check-circle-outline'
-                }
-                size={24}
-                color={
-                  selectedFeedback === true
-                    ? '#4CAF50'
-                    : feedbackGiven
-                    ? '#ccc'
-                    : '#4CAF50'
-                }
-              />
-              <Text
+                    styles.feedbackButtonDisabled,
+                ]}
+                onPress={() => handleFeedback(false)}
+                disabled={feedbackGiven}>
+                <Icon
+                  name={
+                    selectedFeedback === false
+                      ? 'close-circle'
+                      : 'close-circle-outline'
+                  }
+                  size={24}
+                  color={
+                    selectedFeedback === false
+                      ? '#F44336'
+                      : feedbackGiven
+                      ? '#ccc'
+                      : '#F44336'
+                  }
+                />
+                <Text
+                  style={[
+                    styles.feedbackButtonText,
+                    selectedFeedback === false &&
+                      styles.feedbackButtonTextSelectedNegative,
+                    feedbackGiven &&
+                      selectedFeedback !== false &&
+                      styles.feedbackButtonTextDisabled,
+                  ]}>
+                  {t.result.notAccurate}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
                 style={[
-                  styles.feedbackButtonText,
-                  selectedFeedback === true &&
-                    styles.feedbackButtonTextSelected,
+                  styles.feedbackButton,
+                  selectedFeedback === true && styles.feedbackButtonSelected,
                   feedbackGiven &&
                     selectedFeedback !== true &&
-                    styles.feedbackButtonTextDisabled,
-                ]}>
-                {language === 'vi' ? 'Chính xác' : 'Accurate'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Correction Options - Show when "Not Accurate" is selected */}
-          {selectedFeedback === false && !feedbackGiven && (
-            <View style={styles.correctionContainer}>
-              <Text style={styles.correctionTitle}>
-                {language === 'vi'
-                  ? 'Vui lòng chọn kết quả chính xác:'
-                  : 'Please select the correct result:'}
-              </Text>
-              {correctionOptions.map(option => (
-                <TouchableOpacity
-                  key={option.id}
-                  style={styles.correctionOption}
-                  onPress={() => handleCorrectionSelect(option.id)}>
-                  <Icon
-                    name={
-                      selectedCorrection === option.id
-                        ? 'checkbox-marked'
-                        : 'checkbox-blank-outline'
-                    }
-                    size={24}
-                    color={
-                      selectedCorrection === option.id ? '#1565C0' : '#999'
-                    }
-                  />
-                  <Text
-                    style={[
-                      styles.correctionLabel,
-                      selectedCorrection === option.id &&
-                        styles.correctionLabelSelected,
-                    ]}>
-                    {option.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
+                    styles.feedbackButtonDisabled,
+                ]}
+                onPress={() => handleFeedback(true)}
+                disabled={feedbackGiven}>
+                <Icon
+                  name={
+                    selectedFeedback === true
+                      ? 'check-circle'
+                      : 'check-circle-outline'
+                  }
+                  size={24}
+                  color={
+                    selectedFeedback === true
+                      ? '#4CAF50'
+                      : feedbackGiven
+                      ? '#ccc'
+                      : '#4CAF50'
+                  }
+                />
+                <Text
+                  style={[
+                    styles.feedbackButtonText,
+                    selectedFeedback === true &&
+                      styles.feedbackButtonTextSelected,
+                    feedbackGiven &&
+                      selectedFeedback !== true &&
+                      styles.feedbackButtonTextDisabled,
+                  ]}>
+                  {t.result.accurate}
+                </Text>
+              </TouchableOpacity>
             </View>
-          )}
 
-          {feedbackGiven && (
-            <View style={styles.feedbackThankYouContainer}>
-              <Icon name="check-circle" size={18} color="#4CAF50" />
-              <Text style={styles.feedbackThankYou}>
-                {language === 'vi'
-                  ? 'Cảm ơn bạn đã đóng góp ý kiến'
-                  : 'Thank you for your feedback'}
-              </Text>
-            </View>
-          )}
+            {/* Correction Options - Show when "Not Accurate" is selected */}
+            {selectedFeedback === false && !feedbackGiven && (
+              <View style={styles.correctionContainer}>
+                <Text style={styles.correctionTitle}>
+                  {t.result.correctionTitle}
+                </Text>
+                {correctionOptions.map(option => (
+                  <TouchableOpacity
+                    key={option.id}
+                    style={styles.correctionOption}
+                    onPress={() => handleCorrectionSelect(option.id)}>
+                    <Icon
+                      name={
+                        selectedCorrection === option.id
+                          ? 'checkbox-marked'
+                          : 'checkbox-blank-outline'
+                      }
+                      size={24}
+                      color={
+                        selectedCorrection === option.id ? '#1565C0' : '#999'
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.correctionLabel,
+                        selectedCorrection === option.id &&
+                          styles.correctionLabelSelected,
+                      ]}>
+                      {option.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+
+            {feedbackGiven && (
+              <View style={styles.feedbackThankYouContainer}>
+                <Icon name="check-circle" size={18} color="#4CAF50" />
+                <Text style={styles.feedbackThankYou}>
+                  {t.result.feedbackThankYou}
+                </Text>
+              </View>
+            )}
           </View>
         )}
       </View>
 
-      <View style={styles.resultActions}>
-        <TouchableOpacity style={styles.secondaryButton} onPress={onReset}>
-          <Icon name="refresh" size={20} color="#666" />
-          <Text style={styles.secondaryButtonText}>{t.result.newCheck}</Text>
+      <View style={styles.backNewRow}>
+        <TouchableOpacity style={styles.backButton} onPress={onBack || onReset}>
+          <Icon name="arrow-left" size={20} color="#666" />
+          <Text style={styles.backButtonText}>{t.diagnose.back}</Text>
         </TouchableOpacity>
-
-        {/* Submit Button - Only show when "Not Accurate" is selected and correction is chosen */}
-        {selectedFeedback === false && !feedbackGiven && selectedCorrection && (
-          <TouchableOpacity
-            style={styles.submitButton}
-            onPress={handleSubmitCorrection}>
-            <Icon name="send" size={20} color="#fff" />
-            <Text style={styles.submitButtonText}>
-              {language === 'vi' ? 'Gửi' : 'Submit'}
-            </Text>
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity style={styles.newCheckButton} onPress={onReset}>
+          <Icon name="refresh" size={20} color="#fff" />
+          <Text style={styles.newCheckButtonText}>{t.result.newCheck}</Text>
+        </TouchableOpacity>
       </View>
+
+      {/* Submit Button - Only show when "Not Accurate" is selected and correction is chosen */}
+      {selectedFeedback === false && !feedbackGiven && selectedCorrection && (
+        <TouchableOpacity
+          style={[styles.submitButton, {marginBottom: 16}]}
+          onPress={handleSubmitCorrection}>
+          <Icon name="send" size={20} color="#fff" />
+          <Text style={styles.submitButtonText}>{t.result.submit}</Text>
+        </TouchableOpacity>
+      )}
 
       <View style={styles.disclaimerContainer}>
         <Icon name="information" size={20} color="#FF9800" />

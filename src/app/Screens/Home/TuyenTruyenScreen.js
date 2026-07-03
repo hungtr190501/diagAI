@@ -1,49 +1,70 @@
 import React from 'react';
-import {View, Text, StyleSheet, StatusBar} from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import LinearGradient from 'react-native-linear-gradient';
-import Icon from 'react-native-vector-icons/Feather';
+import {
+  View,
+  Text,
+  Image,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+} from 'react-native';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
+import {styles} from './styles';
+import {HomeHeader} from './components/HomeHeader';
+import {useTranslation} from './hooks/useTranslation';
+import {RootNavigation} from '../../Common/RootNavigation';
 
 const TuyenTruyenScreen = () => {
-  const insets = useSafeAreaInsets();
+  const [language, setLanguage] = React.useState('vi');
+  const {t} = useTranslation(language);
+
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#216f67" />
-      <LinearGradient
-        colors={['#216f67', '#31a86f']}
-        style={[styles.header, {paddingTop: insets.top + 10}]}>
-        <View style={styles.headerContent}>
-          <View style={styles.headerIcon}>
-            <Icon name="book-open" size={20} color="#fff" />
-          </View>
-          <View>
-            <Text style={styles.headerTitle}>Tuyên truyền</Text>
-            <Text style={styles.headerSubtitle}>
-              Thông tin sức khỏe &amp; phòng bệnh
-            </Text>
-          </View>
+    <SafeAreaView style={homeStyles.container} edges={['']}>
+      <View
+        style={{height: useSafeAreaInsets().top, backgroundColor: '#fff'}}
+      />
+      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+
+      {/* Fixed top: shared banner (language / history / notifications) */}
+      <HomeHeader
+        historyCount={0}
+        onHistoryPress={() => {}}
+        onNotificationPress={() => RootNavigation.navigate('Notification')}
+        language={language}
+        onLanguagePress={setLanguage}
+      />
+
+      {/* Fixed hero block */}
+      <View style={homeStyles.hero}>
+        <View style={styles.logoContainer}>
+          <Image
+            source={require('../../../asset/Icons/main.png')}
+            style={styles.logoImage}
+          />
         </View>
-      </LinearGradient>
-      <View style={styles.body} />
-    </View>
+        <Text style={styles.heroTitle}>{t.hero.title}</Text>
+        <Text style={styles.heroSubtitle}>{t.hero.subtitle}</Text>
+      </View>
+
+      {/* Scrollable content - to be designed further */}
+      <ScrollView
+        style={homeStyles.body}
+        contentContainerStyle={homeStyles.bodyContent}
+        showsVerticalScrollIndicator={false}
+      />
+    </SafeAreaView>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#f8faf9'},
-  header: {paddingHorizontal: 16, paddingBottom: 14},
-  headerContent: {flexDirection: 'row', alignItems: 'center', gap: 10},
-  headerIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center',
+const homeStyles = StyleSheet.create({
+  container: {flex: 1, backgroundColor: '#fff'},
+  hero: {
     alignItems: 'center',
+    paddingTop: 12,
+    paddingBottom: 20,
+    backgroundColor: '#fff',
   },
-  headerTitle: {fontSize: 17, fontWeight: '700', color: '#fff'},
-  headerSubtitle: {fontSize: 11, color: 'rgba(255,255,255,0.8)', marginTop: 1},
-  body: {flex: 1},
+  body: {flex: 1, backgroundColor: '#fafafa'},
+  bodyContent: {flexGrow: 1},
 });
 
 export default TuyenTruyenScreen;

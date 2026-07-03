@@ -5,7 +5,7 @@
     },
     "hero": {
       "title": "Diag AI",
-      "subtitle": "Hệ thống hỗ trợ chẩn đoán bệnh\ntay chân miệng cho trẻ em",
+      "subtitle": "Hệ thống hỗ trợ chẩn đoán và tư vấn\nbệnh tay chân miệng cho trẻ em",
       "galleryButton": "Chọn ảnh từ thư viện",
       "cameraButton": "Chụp ảnh trực tiếp",
       "recentResults": "Kết quả chẩn đoán gần nhất",
@@ -18,12 +18,31 @@
       "analyze": "Phân tích"
     },
     "loading": {
-      "analyzing": "Đang phân tích hình ảnh...",
-      "pleaseWait": "Vui lòng đợi trong giây lát"
-    },
-    "loading": {
       "analyzing": "Đang phân tích...",
       "pleaseWait": "Vui lòng đợi trong giây lát"
+    },
+    "diagnose": {
+      "photoTitle": "Chụp ảnh vùng tổn thương da",
+      "photoNote": "Chụp ảnh rõ nét, đủ sáng vùng da tổn thương trên bàn tay, bàn chân, miệng,... Tránh che khuất vùng tổn thương.",
+      "uploadTitle": "Tải ảnh lên",
+      "uploadSubtitle": "Chụp ảnh hoặc chọn từ thư viện",
+      "cameraBtn": "Camera",
+      "galleryBtn": "Thư viện",
+      "retake": "Chọn ảnh khác",
+      "symptomTitle": "Chọn triệu chứng hiện tại của trẻ",
+      "checkButton": "Kiểm tra kết quả",
+      "selectedSymptoms": "Triệu chứng đã chọn:",
+      "Symptoms":"Triệu chứng",
+      "back": "Quay lại",
+      "symptoms": [
+        "Trẻ bị sốt trên 38.5 độ",
+        "Có nổi hồng ban và hoặc bóng nước lòng bàn tay, chân, gối",
+        "Trẻ ăn kém, không chịu bú, chảy nước miếng, nhễu nhão",
+        "Sốt cao liên tục khó hạ, lừ đừ",
+        "Giật mình chới với, hốt hoảng, thất thần",
+        "Run chi, đi loạng choạng, nôn nhiều",
+        "Co giật, khó thở, tím tái"
+      ]
     },
     "result": {
       "title": "Kết quả phân tích",
@@ -33,7 +52,22 @@
       "recommendations": "Khuyến nghị:",
       "newCheck": "Kiểm tra mới",
       "share": "Chia sẻ",
-      "disclaimer": "Hệ thống sử dụng AI để dự đoán nên thông tin chỉ có tính tham khảo. Vui lòng liên hệ bác sĩ để được tư vấn chính xác."
+      "disclaimer": "Hệ thống sử dụng AI để dự đoán nên thông tin chỉ có tính tham khảo. Vui lòng liên hệ bác sĩ để được tư vấn chính xác.",
+      "severeBanner": "Dấu hiệu bệnh tay chân miệng mức độ nặng. Cần liên hệ cơ sở y tế ngay lập tức.",
+      "warningBanner": "Triệu chứng đi kèm có dấu hiệu nguy hiểm. Cần theo dõi sát và đưa trẻ đi khám nếu tình trạng không cải thiện.",
+      "clinicBanner": "Dấu hiệu hồng ban/bóng nước là biểu hiện đặc trưng của bệnh tay chân miệng. Cần theo dõi sát và đưa trẻ đi khám nếu tình trạng không cải thiện.",
+      "predictions": "Kết quả:",
+      "feedbackQuestion": "Kết quả này có chính xác không?",
+      "notAccurate": "Không chính xác",
+      "accurate": "Chính xác",
+      "correctionTitle": "Vui lòng chọn kết quả chính xác:",
+      "submit": "Gửi",
+      "feedbackToastTitle": "Cảm ơn bạn!",
+      "feedbackToastDesc": "Phản hồi của bạn đã được ghi nhận",
+      "feedbackThankYou": "Cảm ơn bạn đã đóng góp ý kiến",
+      "correctionHandFootMouth": "Bệnh tay chân miệng",
+      "correctionSkinDisease": "Bệnh da liễu ngoài tay chân miệng",
+      "correctionHealthy": "Khỏe mạnh"
     },
     "history": {
       "title": "Lịch sử kiểm tra",
@@ -62,7 +96,7 @@
     },
     "hero": {
       "title": "Diag AI",
-      "subtitle": "Hand, Foot and Mouth Disease\nDiagnosis Support System for Children",
+      "subtitle": "Diagnosis and consultation support system\nfor hand, foot and mouth disease in children",
       "galleryButton": "Choose from gallery",
       "cameraButton": "Take a photo",
       "recentResults": "Recent diagnosis results",
@@ -75,12 +109,31 @@
       "analyze": "Analyze"
     },
     "loading": {
-      "analyzing": "Analyzing image...",
-      "pleaseWait": "Please wait a moment"
-    },
-    "loading": {
       "analyzing": "Analyzing...",
       "pleaseWait": "Please wait a moment"
+    },
+    "diagnose": {
+      "photoTitle": "Take a photo of the skin lesion",
+      "photoNote": "Take a clear, well-lit photo of the affected skin on the hands, feet, mouth, etc. Avoid covering the lesion.",
+      "uploadTitle": "Upload photo",
+      "uploadSubtitle": "Take a photo or choose from gallery",
+      "cameraBtn": "Camera",
+      "galleryBtn": "Gallery",
+      "retake": "Choose another photo",
+      "symptomTitle": "Select the child's current symptoms",
+      "checkButton": "Check result",
+      "selectedSymptoms": "Selected symptoms:",
+      "Symptoms":"Symptoms",
+      "back": "Back",
+      "symptoms": [
+        "Fever above 38.5°C",
+        "Red rash and/or blisters on palms, soles, knees",
+        "Poor appetite, refuses to feed, drools excessively",
+        "Persistent high fever, hard to reduce, lethargy",
+        "Sudden startle, panic, blank stare",
+        "Limb tremor, unsteady gait, frequent vomiting",
+        "Seizures, difficulty breathing, cyanosis"
+      ]
     },
     "result": {
       "title": "Analysis Result",
@@ -90,7 +143,22 @@
       "recommendations": "Recommendations:",
       "newCheck": "New Check",
       "share": "Share",
-      "disclaimer": "Results are for reference only. Please consult a doctor for accurate advice."
+      "disclaimer": "Results are for reference only. Please consult a doctor for accurate advice.",
+      "severeBanner": "Signs of severe HFMD. Please contact a health facility immediately.",
+      "warningBanner": "The accompanying symptoms are concerning. Monitor closely and seek medical care if the condition does not improve.",
+      "clinicBanner": "Rash/blisters are a characteristic sign of HFMD. Monitor closely and seek medical care if the condition does not improve.",
+      "predictions": "Other Results:",
+      "feedbackQuestion": "Is this result accurate?",
+      "notAccurate": "Not Accurate",
+      "accurate": "Accurate",
+      "correctionTitle": "Please select the correct result:",
+      "submit": "Submit",
+      "feedbackToastTitle": "Thank you!",
+      "feedbackToastDesc": "Your feedback has been recorded",
+      "feedbackThankYou": "Thank you for your feedback",
+      "correctionHandFootMouth": "Hand, Foot and Mouth Disease",
+      "correctionSkinDisease": "Skin Disease (not Hand, Foot and Mouth)",
+      "correctionHealthy": "Healthy"
     },
     "history": {
       "title": "Check History",

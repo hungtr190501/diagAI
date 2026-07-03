@@ -72,5 +72,6 @@ export const useImageAnalysis = () => {
     modelReady,
     analyzeImage,
     resetAnalysis,
+    setAnalysisResult,
   };
 };

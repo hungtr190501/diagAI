@@ -3,6 +3,19 @@ import {Alert, Platform} from 'react-native';
 import {PermissionsAndroid} from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
 
+// react-native-image-crop-picker can return a bare filesystem path on some
+// Android versions (no "file://" scheme), which the RN <Image> component
+// then silently fails to render. Normalize it so the preview always shows.
+const normalizeUri = path => {
+  if (!path) {
+    return path;
+  }
+  if (Platform.OS === 'android' && !/^[a-zA-Z]+:\/\//.test(path)) {
+    return `file://${path}`;
+  }
+  return path;
+};
+
 export const useImagePicker = () => {
   const requestCameraPermission = async () => {
     if (Platform.OS === 'android') {
@@ -57,7 +70,7 @@ export const useImagePicker = () => {
       });
 
       return {
-        uri: image.path,
+        uri: normalizeUri(image.path),
         type: image.mime || 'image/jpeg',
         name: `photo_${Date.now()}.jpg`,
         width: image.width,
@@ -107,7 +120,7 @@ export const useImagePicker = () => {
         });
 
         return {
-          uri: croppedImage.path,
+          uri: normalizeUri(croppedImage.path),
           type: croppedImage.mime || 'image/jpeg',
           name: `photo_${Date.now()}.jpg`,
           width: croppedImage.width,
@@ -117,7 +130,7 @@ export const useImagePicker = () => {
         // Nếu user cancel cropper, trả về ảnh gốc
         console.log('User cancelled cropping, using original image');
         return {
-          uri: image.path,
+          uri: normalizeUri(image.path),
           type: image.mime || 'image/jpeg',
           name: `photo_${Date.now()}.jpg`,
           width: image.width,
