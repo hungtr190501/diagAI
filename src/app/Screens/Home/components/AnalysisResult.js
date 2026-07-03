@@ -115,7 +115,7 @@ export const AnalysisResult = ({
           </View>
         )}
 
-        {mode === 'normal' || mode === undefined ? (
+        {mode === 'normal' ? (
           <View style={styles.diagnosisContainer}>
             <Text style={styles.diagnosisLabel}>{t.result.diagnosis}</Text>
             <Text style={styles.diagnosisText}>{displayDiagnosis}</Text>
@@ -134,7 +134,6 @@ export const AnalysisResult = ({
               {marginBottom: 16},
             ]}>
             <View style={sosStyles.iconWrap}>
-              {/* <Icon name="alert" size={30} color="#fff" /> */}
               <Image
                 source={{
                   uri: 'https://icons.iconarchive.com/icons/microsoft/fluentui-emoji-mono/512/Sos-Button-icon.png',
@@ -142,7 +141,14 @@ export const AnalysisResult = ({
                 style={{width: 30, height: 30, tintColor: '#fff'}}
               />
             </View>
-            <Text style={sosStyles.text}>{t.result.sosText}</Text>
+            <View style={sosStyles.textWrap}>
+              <Text style={sosStyles.diagLabel}>
+                {['symptom-non-hfmd', 'danger-non-hfmd'].includes(mode)
+                  ? t.result.sosDiagOther
+                  : t.result.correctionHandFootMouth}
+              </Text>
+              <Text style={sosStyles.text}>{t.result.sosText}</Text>
+            </View>
           </View>
         )}
 
@@ -377,11 +383,7 @@ const sosStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  text: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#fff',
-    lineHeight: 20,
-  },
+  textWrap: {flex: 1},
+  diagLabel: {fontSize: 16, fontWeight: '800', color: '#fff', marginBottom: 4},
+  text: {fontSize: 13, color: 'rgba(255,255,255,0.9)', lineHeight: 18},
 });

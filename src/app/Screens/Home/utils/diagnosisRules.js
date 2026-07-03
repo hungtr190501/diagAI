@@ -105,6 +105,29 @@ export function getDiagnosisDecision({
     };
   }
 
+  // Rule C: danger symptoms (4-7) without symptom 2.
+  if (!hasSymptom2 && hasDangerSymptom) {
+    const hfmdConfidence = getHfmdConfidence(result);
+    if (hfmdConfidence >= 70) {
+      return {
+        mode: 'danger-hfmd',
+        diagnosis: hfmdLabel,
+        confidence: clamp(hfmdConfidence, 70, 80),
+        bannerTone: 'warning',
+        bannerText: hfmdWithSymptomsText,
+        showPredictions: false,
+      };
+    }
+    return {
+      mode: 'danger-non-hfmd',
+      diagnosis: nonHfmdLabel,
+      confidence: result.confidence,
+      bannerTone: 'danger',
+      bannerText: nonHfmdWithSymptomsText,
+      showPredictions: false,
+    };
+  }
+
   // Other cases: keep model result.
   return {
     mode: 'normal',
