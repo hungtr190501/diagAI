@@ -78,7 +78,8 @@ export async function isModelDownloaded(filename) {
  * @param {function} onDone  - () => void
  * @param {function} onError - (err) => void
  */
-export function downloadModel(model, onProgress, onDone, onError) {
+export async function downloadModel(model, onProgress, onDone, onError) {
+  await ensureDir();
   const destPath = getModelPath(model.filename);
   const url = model.url ?? hfUrl(model.repo, model.filename);
 

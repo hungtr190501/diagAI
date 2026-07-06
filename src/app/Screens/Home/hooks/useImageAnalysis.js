@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert} from 'react-native';
+import {Alert, Platform} from 'react-native';
 import {AIModelService} from '../../../../ai/AIModelService';
 import {preprocessImage} from '../../../../ai/ImagePreprocessor';
 import {parseModelOutput} from '../../../../ai/PredictionParser';

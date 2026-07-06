@@ -39,23 +39,40 @@ class LlamaServiceClass {
           },
           usingGpu: true,
         },
+        {
+          name: 'ios-metal-reduced',
+          config: {
+            model: modelPath,
+            use_mlock: false,
+            use_mmap: true,
+            n_ctx: 768,
+            n_threads: 6,
+            n_batch: 256,
+            n_gpu_layers: 32,
+          },
+          usingGpu: true,
+        },
+        {
+          name: 'ios-cpu-fallback',
+          config: {
+            model: modelPath,
+            use_mlock: false,
+            use_mmap: true,
+            n_ctx: 512,
+            n_threads: 6,
+            n_batch: 128,
+            n_gpu_layers: 0,
+          },
+          usingGpu: false,
+        },
       ];
     }
 
+    // GPU offload (n_gpu_layers > 0) on Android uses Vulkan/OpenCL delegates
+    // that crash natively (unrecoverable, bypasses JS try/catch) on a subset
+    // of chipsets right after load finishes — same failure class as the
+    // ONNX NNAPI crash we hit earlier. CPU-only is the safe default here.
     return [
-      {
-        name: 'android-gpu-balanced',
-        config: {
-          model: modelPath,
-          use_mlock: false,
-          use_mmap: true,
-          n_ctx: 768,
-          n_threads: 4,
-          n_batch: 96,
-          n_gpu_layers: 32,
-        },
-        usingGpu: true,
-      },
       {
         name: 'android-cpu-balanced',
         config: {

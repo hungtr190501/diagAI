@@ -1,4 +1,4 @@
-import {StyleSheet, View, ImageBackground, Animated, Platform} from 'react-native';
+import {StyleSheet, View, ImageBackground, Animated} from 'react-native';
 import React, {useEffect, useRef} from 'react';
 import {MAX_W} from '../../Common/GlobalStyles';
 import {AIModelService} from '../../../ai/AIModelService';
@@ -9,11 +9,10 @@ const Splash = ({setVisible}) => {
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    // iOS: preload ONNX during splash (fast enough). Android: defer to HomeScreen
-    // to avoid competing with UI render on first launch (copyFileAssets is heavy).
-    if (Platform.OS === 'ios') {
-      AIModelService.initialize().catch(console.error);
-    }
+    // Preload ONNX during splash on both platforms. The native loadModel/run now
+    // run on a background thread (see onnxruntime patch), so createSession() no
+    // longer blocks the UI — the model warms up while the user browses.
+    AIModelService.initialize().catch(console.error);
 
     // Animate progress bar for visual feedback
     Animated.timing(progress, {

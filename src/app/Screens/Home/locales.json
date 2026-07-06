@@ -32,7 +32,7 @@
       "symptomTitle": "Chọn triệu chứng hiện tại của trẻ",
       "checkButton": "Kiểm tra kết quả",
       "selectedSymptoms": "Triệu chứng đã chọn:",
-      "Symptoms":"Triệu chứng",
+      "Symptoms": "Triệu chứng",
       "back": "Quay lại",
       "symptoms": [
         "Trẻ bị sốt trên 38.5 độ",
@@ -68,7 +68,7 @@
       "correctionHandFootMouth": "Bệnh tay chân miệng",
       "correctionSkinDisease": "Bệnh da liễu ngoài tay chân miệng",
       "correctionHealthy": "Khỏe mạnh",
-      "sosText": "Triệu chứng đi kèm có dấu hiệu nguy hiểm, cần đưa trẻ đến cơ sở y tế gần nhất",
+      "sosText": "Triệu chứng đi kèm có dấu hiệu nguy hiểm, cần đưa gấp trẻ đến Cơ sở Y tế gần nhất",
       "sosDiagOther": "Bệnh ngoài tay chân miệng"
     },
     "history": {
@@ -90,6 +90,40 @@
     "bottomNav": {
       "home": "Trang chủ",
       "info": "Giới thiệu"
+    },
+    "tuyenTruyen": {
+      "introText": "Bệnh Tay Chân Miệng thường gặp ở trẻ dưới 5 tuổi, lây qua đường tiêu hóa và tiếp xúc trực tiếp. Nhận biết sớm giúp xử lý kịp thời.",
+      "mildSymptomsLabel": "Triệu chứng thường gặp",
+      "dangerSymptomsLabel": "Triệu chứng nguy hiểm cần đưa trẻ đến Cơ sở y tế",
+      "advisoryText": "Kiểm tra hồng ban ở lòng bàn tay, bàn chân, gối, mông và loét miệng để phát hiện bệnh sớm",
+      "mildSymptoms": [
+        {
+          "title": "Sốt nhẹ, mệt mỏi",
+          "desc": "Trẻ sốt 38–39°C, quấy khóc, mệt mỏi, kém linh hoạt"
+        },
+        {
+          "title": "Phát ban dạng bóng nước",
+          "desc": "Lòng bàn tay, lòng bàn chân, gối, mông"
+        },
+        {
+          "title": "Loét miệng, đau họng, biếng ăn",
+          "desc": "Trẻ chảy nước miếng, không chịu ăn do đau họng và loét miệng"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Dấu hiệu giật mình chới với",
+          "desc": "Trẻ giật mình đột ngột khi đang ngủ hoặc nghỉ ngơi"
+        },
+        {
+          "title": "Dấu hiệu đảo mắt, nhìn ngược",
+          "desc": "Mắt trẻ đảo bất thường, nhìn một chỗ hoặc nhìn ngược"
+        },
+        {
+          "title": "Dấu hiệu run chi, đi loạng choạng",
+          "desc": "Tay chân run, trẻ mất thăng bằng khi đi"
+        }
+      ]
     }
   },
   "en": {
@@ -125,7 +159,7 @@
       "symptomTitle": "Select the child's current symptoms",
       "checkButton": "Check result",
       "selectedSymptoms": "Selected symptoms:",
-      "Symptoms":"Symptoms",
+      "Symptoms": "Symptoms",
       "back": "Back",
       "symptoms": [
         "Fever above 38.5°C",
@@ -161,7 +195,7 @@
       "correctionHandFootMouth": "Hand, Foot and Mouth Disease",
       "correctionSkinDisease": "Skin Disease (not Hand, Foot and Mouth)",
       "correctionHealthy": "Healthy",
-      "sosText": "Accompanying symptoms show signs of danger, please take the child to the nearest medical facility",
+      "sosText": "Accompanying symptoms show signs of danger, take the child to the nearest medical facility immediately",
       "sosDiagOther": "Non-HFMD condition"
     },
     "history": {
@@ -183,6 +217,40 @@
     "bottomNav": {
       "home": "Home",
       "info": "About"
+    },
+    "tuyenTruyen": {
+      "introText": "Hand, Foot and Mouth Disease commonly affects children under 5, spreading through the digestive tract and direct contact. Early recognition helps timely treatment.",
+      "mildSymptomsLabel": "Common Symptoms",
+      "dangerSymptomsLabel": "Dangerous Symptoms — Take the Child to a Medical Facility",
+      "advisoryText": "Check for rashes on the palms, soles, knees, buttocks, and mouth ulcers to detect the disease early",
+      "mildSymptoms": [
+        {
+          "title": "Mild fever, fatigue",
+          "desc": "Child has a fever of 38–39°C, fussiness, fatigue, reduced activity"
+        },
+        {
+          "title": "Blister-like rash",
+          "desc": "Palms, soles, knees, buttocks"
+        },
+        {
+          "title": "Mouth ulcers, sore throat, poor appetite",
+          "desc": "Child drools, refuses to eat due to sore throat and mouth ulcers"
+        }
+      ],
+      "videos": [
+        {
+          "title": "Sign: Sudden Startling",
+          "desc": "Child startles suddenly while sleeping or resting"
+        },
+        {
+          "title": "Sign: Rolling Eyes",
+          "desc": "Child's eyes roll abnormally, staring or looking backward"
+        },
+        {
+          "title": "Sign: Limb Tremors, Unsteady Walking",
+          "desc": "Trembling limbs, child loses balance while walking"
+        }
+      ]
     }
   }
 }

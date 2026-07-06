@@ -31,7 +31,10 @@ class AIModelServiceClass {
       const t0 = Date.now();
       this.session = await InferenceSession.create(modelPath, {
         executionProviders: ['cpu'],
+        interOpNumThreads: 2,
+        intraOpNumThreads: 2,
       });
+      console.log('[AIModel] Using CPU (2 threads)');
 
       this.inputName = this.session.inputNames[0];
       this.outputName = this.session.outputNames[0];

@@ -34,6 +34,7 @@ export const AnalysisResult = ({
   const displayDiagnosis = decision?.diagnosis ?? result.diagnosis;
   const displayConfidence = decision?.confidence ?? result.confidence;
   const showPredictions = decision?.showPredictions !== false;
+  const displayPredictions = decision?.predictions ?? result.predictions;
   const mode = decision?.mode || 'normal';
 
   const correctionOptions = [
@@ -115,7 +116,7 @@ export const AnalysisResult = ({
           </View>
         )}
 
-        {mode === 'normal' ? (
+        {mode !== 'danger-only' && (
           <View style={styles.diagnosisContainer}>
             <Text style={styles.diagnosisLabel}>{t.result.diagnosis}</Text>
             <Text style={styles.diagnosisText}>{displayDiagnosis}</Text>
@@ -124,14 +125,14 @@ export const AnalysisResult = ({
               <Text style={styles.confidenceValue}>{displayConfidence}%</Text>
             </View>
           </View>
-        ) : (
+        )}
+
+        {['danger-only', 'danger-hfmd'].includes(mode) && (
           <View
             style={[
               sosStyles.block,
-              mode === 'severe'
-                ? sosStyles.blockSevere
-                : sosStyles.blockWarning,
-              {marginBottom: 16},
+              sosStyles.blockWarning,
+              {marginBottom: 16, marginTop: mode === 'danger-hfmd' ? 12 : 0},
             ]}>
             <View style={sosStyles.iconWrap}>
               <Image
@@ -142,51 +143,20 @@ export const AnalysisResult = ({
               />
             </View>
             <View style={sosStyles.textWrap}>
-              <Text style={sosStyles.diagLabel}>
-                {['symptom-non-hfmd', 'danger-non-hfmd'].includes(mode)
-                  ? t.result.sosDiagOther
-                  : t.result.correctionHandFootMouth}
-              </Text>
-              <Text style={sosStyles.text}>{t.result.sosText}</Text>
+              <Text style={sosStyles.urgentText}>{t.result.sosText}</Text>
             </View>
-          </View>
-        )}
-
-        {/* Severe HFMD: urgent banner */}
-        {mode === 'severe' && (
-          <View style={styles.severeBanner}>
-            <Icon name="alert-octagon" size={20} color="#C62828" />
-            <Text style={styles.severeBannerText}>{t.result.severeBanner}</Text>
-          </View>
-        )}
-
-        {/* Danger symptoms but model confidence below threshold */}
-        {mode === 'danger-warning' && (
-          <View style={styles.warningBanner}>
-            <Icon name="alert" size={20} color="#E65100" />
-            <Text style={styles.warningBannerText}>
-              {t.result.warningBanner}
-            </Text>
-          </View>
-        )}
-
-        {/* Rash/blisters: confident HFMD */}
-        {mode === 'clinic' && (
-          <View style={styles.clinicBanner}>
-            <Icon name="hand-back-right-outline" size={20} color="#1565C0" />
-            <Text style={styles.clinicBannerText}>{t.result.clinicBanner}</Text>
           </View>
         )}
 
         {/* All Predictions */}
         {showPredictions &&
-          result.predictions &&
-          result.predictions.length > 0 && (
+          displayPredictions &&
+          displayPredictions.length > 0 && (
             <View style={styles.predictionsContainer}>
               <Text style={styles.predictionsLabel}>
                 {t.result.predictions}
               </Text>
-              {result.predictions.map((pred, index) => (
+              {displayPredictions.map((pred, index) => (
                 <View key={index} style={styles.predictionItem}>
                   <Text style={styles.predictionLabel}>{pred.label}</Text>
                   <Text style={styles.predictionConfidence}>
@@ -373,7 +343,6 @@ const sosStyles = StyleSheet.create({
     gap: 12,
     marginTop: 2,
   },
-  blockSevere: {backgroundColor: '#C62828'},
   blockWarning: {backgroundColor: '#E65100'},
   iconWrap: {
     width: 48,
@@ -384,6 +353,5 @@ const sosStyles = StyleSheet.create({
     alignItems: 'center',
   },
   textWrap: {flex: 1},
-  diagLabel: {fontSize: 16, fontWeight: '800', color: '#fff', marginBottom: 4},
-  text: {fontSize: 13, color: 'rgba(255,255,255,0.9)', lineHeight: 18},
+  urgentText: {fontSize: 17, fontWeight: '800', color: '#fff', lineHeight: 23},
 });

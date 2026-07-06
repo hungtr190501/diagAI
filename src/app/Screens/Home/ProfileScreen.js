@@ -71,7 +71,7 @@ export default function ProfileScreen() {
           <Text style={styles.missionText}>
             Hỗ trợ người dân ở vùng sâu vùng xa, nơi không có sóng điện thoại và
             internet có thể biết thông tin và chẩn đoán ban đầu về bệnh tay chân
-            miệng ở trẻ em, nhằm giảm bùng phát sinh và nguy cơ tử vong cho trẻ.
+            miệng ở trẻ em, nhằm giảm bùng phát dịch và nguy cơ tử vong cho trẻ.
           </Text>
         </View>
 

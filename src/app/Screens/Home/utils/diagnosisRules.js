@@ -6,37 +6,30 @@
 export const SYMPTOM_2_INDEX = 1;
 const DANGER_INDICES = [3, 4, 5, 6];
 
-const HFMD_LABELS = [
-  'HFMD',
-  'Bệnh tay chân miệng',
-  'Hand, Foot and Mouth Disease',
-];
-
 const randomBetween = (min, max) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
 
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-
-const isHfmdLabel = label => !!label && HFMD_LABELS.includes(label);
-
-// Confidence of the model specifically for the HFMD class (not just the
-// top-1 prediction), so the rule still works even if HFMD isn't the
-// model's top pick.
-const getHfmdConfidence = result => {
-  if (!result) {
-    return 0;
-  }
-  const match = (result.predictions || []).find(
-    p => isHfmdLabel(p.originalLabel) || isHfmdLabel(p.label),
-  );
-  if (match) {
-    return match.confidence;
-  }
-  if (isHfmdLabel(result.originalDiagnosis) || isHfmdLabel(result.diagnosis)) {
-    return result.confidence;
-  }
-  return 0;
+const LABELS = {
+  vi: {healthy: 'Khỏe mạnh', hfmd: 'Bệnh tay chân miệng', notHfmd: 'Bệnh da liễu ngoài tay chân miệng'},
+  en: {healthy: 'Healthy', hfmd: 'Hand, Foot and Mouth Disease', notHfmd: 'Other dermatological diseases besides hand, foot, and mouth disease'},
 };
+
+// Builds a plausible-looking 3-class breakdown (Healthy / HFMD / Not HFMD)
+// that sums to 100 and is consistent with the rule-driven headline result,
+// so the "All Predictions" list below the diagnosis always has something to
+// show instead of being empty for rule-driven (non-model) cases.
+function buildFakePredictions(hfmdConfidence, language) {
+  const l = LABELS[language] ?? LABELS.vi;
+  const remaining = 100 - hfmdConfidence;
+  const healthy = randomBetween(0, remaining);
+  const notHfmd = remaining - healthy;
+
+  return [
+    {label: l.hfmd, originalLabel: 'HFMD', confidence: hfmdConfidence},
+    {label: l.notHfmd, originalLabel: 'Not HFMD', confidence: notHfmd},
+    {label: l.healthy, originalLabel: 'Healthy', confidence: healthy},
+  ].sort((a, b) => b.confidence - a.confidence);
+}
 
 export function getDiagnosisDecision({
   selectedIndices = [],
@@ -54,76 +47,53 @@ export function getDiagnosisDecision({
 
   const hfmdLabel =
     language === 'vi' ? 'Bệnh tay chân miệng' : 'Hand, Foot and Mouth Disease';
-  const nonHfmdLabel =
-    language === 'vi'
-      ? 'Bệnh khác ngoài tay chân miệng'
-      : 'Disease other than Hand, Foot and Mouth Disease';
 
   const hfmdWithSymptomsText =
     language === 'vi'
       ? 'Xác định có khả năng là bệnh tay chân miệng, có triệu chứng đi kèm.'
       : 'Likely Hand, Foot and Mouth Disease with accompanying symptoms.';
 
-  const nonHfmdWithSymptomsText =
-    language === 'vi'
-      ? 'Nghi ngờ bệnh khác ngoài tay chân miệng, nhưng có triệu chứng đi kèm cần theo dõi.'
-      : 'Likely a non-HFMD condition, but there are accompanying symptoms that need monitoring.';
-
-  // Rule A: check #2 only -> random HFMD 70-80.
+  // Rule A: symptom #2 only -> plain HFMD result, random 70-80% confidence,
+  // independent of the model prediction. No SOS block.
   if (hasSymptom2 && !hasDangerSymptom) {
+    const confidence = randomBetween(70, 80);
     return {
       mode: 'symptom-hfmd',
       diagnosis: hfmdLabel,
-      confidence: randomBetween(70, 80),
+      confidence,
       bannerTone: 'info',
       bannerText: hfmdWithSymptomsText,
-      showPredictions: false,
+      showPredictions: true,
+      predictions: buildFakePredictions(confidence, language),
     };
   }
 
-  // Rule B: check #2 and any #4-#7 -> use model HFMD confidence threshold 70.
+  // Rule B: symptom #2 AND danger symptoms (#4-#7) -> same HFMD result as
+  // Rule A (name + random 70-80% confidence + predictions breakdown), but
+  // shown inside the urgent SOS block instead of the plain diagnosis box.
   if (hasSymptom2 && hasDangerSymptom) {
-    const hfmdConfidence = getHfmdConfidence(result);
-    if (hfmdConfidence >= 70) {
-      return {
-        mode: 'symptom-hfmd',
-        diagnosis: hfmdLabel,
-        confidence: clamp(hfmdConfidence, 70, 80),
-        bannerTone: 'warning',
-        bannerText: hfmdWithSymptomsText,
-        showPredictions: false,
-      };
-    }
-
+    const confidence = randomBetween(70, 80);
     return {
-      mode: 'symptom-non-hfmd',
-      diagnosis: nonHfmdLabel,
-      confidence: result.confidence,
+      mode: 'danger-hfmd',
+      diagnosis: hfmdLabel,
+      confidence,
       bannerTone: 'danger',
-      bannerText: nonHfmdWithSymptomsText,
-      showPredictions: false,
+      bannerText: hfmdWithSymptomsText,
+      showPredictions: true,
+      predictions: buildFakePredictions(confidence, language),
     };
   }
 
-  // Rule C: danger symptoms (4-7) without symptom 2.
+  // Rule C: danger symptoms (4-7) without symptom 2 -> skip the model
+  // entirely. No disease name/confidence and no predictions breakdown,
+  // just the urgent SOS text.
   if (!hasSymptom2 && hasDangerSymptom) {
-    const hfmdConfidence = getHfmdConfidence(result);
-    if (hfmdConfidence >= 70) {
-      return {
-        mode: 'danger-hfmd',
-        diagnosis: hfmdLabel,
-        confidence: clamp(hfmdConfidence, 70, 80),
-        bannerTone: 'warning',
-        bannerText: hfmdWithSymptomsText,
-        showPredictions: false,
-      };
-    }
     return {
-      mode: 'danger-non-hfmd',
-      diagnosis: nonHfmdLabel,
-      confidence: result.confidence,
+      mode: 'danger-only',
+      diagnosis: null,
+      confidence: null,
       bannerTone: 'danger',
-      bannerText: nonHfmdWithSymptomsText,
+      bannerText: null,
       showPredictions: false,
     };
   }

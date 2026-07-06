@@ -23,10 +23,12 @@ import {LlamaService} from '../../../ai/LlamaService';
 import {
   getSelectedModelId,
   getModelPath,
+  isModelDownloaded,
   PRESET_MODELS,
   downloadModel,
   cancelDownload,
   setSelectedModel,
+  deleteModel,
 } from '../../../ai/LlamaModelManager';
 import {
   getActiveSessionId,
@@ -198,6 +200,11 @@ const ConsultScreen = () => {
     percent: 0,
     error: null,
   });
+  const [redownloadState, setRedownloadState] = useState({
+    active: false,
+    percent: 0,
+    error: null,
+  });
 
   const flatListRef = useRef(null);
   const conversationRef = useRef([]);
@@ -241,7 +248,11 @@ const ConsultScreen = () => {
         return;
       }
 
-      const preset = PRESET_MODELS.find(m => m.id === selectedId);
+      let preset = PRESET_MODELS.find(m => m.id === selectedId);
+      if (!preset && !selectedId.startsWith('custom_')) {
+        preset = PRESET_MODELS[0];
+        await setSelectedModel(preset.id);
+      }
       const filename = preset
         ? preset.filename
         : selectedId.startsWith('custom_')
@@ -249,6 +260,11 @@ const ConsultScreen = () => {
         : selectedId;
 
       const modelPath = getModelPath(filename);
+      const fileExists = await isModelDownloaded(filename);
+      if (!fileExists) {
+        setModelStatus('no_model');
+        return;
+      }
 
       if (!LlamaService.isReadyFor(modelPath)) {
         conversationRef.current = [];
@@ -283,6 +299,32 @@ const ConsultScreen = () => {
       }
     }
   }, [loadSession]);
+
+  const handleRedownload = useCallback(async () => {
+    const modelId = await getSelectedModelId();
+    const model = PRESET_MODELS.find(m => m.id === modelId) ?? PRESET_MODELS[0];
+    try {
+      await LlamaService.release();
+      await deleteModel(model.filename);
+    } catch (_) {}
+    setRedownloadState({active: true, percent: 0, error: null});
+    setModelStatus('loading');
+    downloadModel(
+      model,
+      ({percent}) => setRedownloadState(s => ({...s, percent})),
+      async () => {
+        setRedownloadState({active: false, percent: 100, error: null});
+        cancelledRef.current = false;
+        await doInit();
+      },
+      err =>
+        setRedownloadState({
+          active: false,
+          percent: 0,
+          error: err?.message ?? 'Lỗi tải xuống',
+        }),
+    );
+  }, [doInit]);
 
   useFocusEffect(
     useCallback(() => {
@@ -471,6 +513,7 @@ const ConsultScreen = () => {
 
   const isLoading =
     modelStatus === 'checking' ||
+    modelStatus === 'loading' ||
     modelStatus === 'load' ||
     modelStatus === 'warmup';
 
@@ -529,7 +572,23 @@ const ConsultScreen = () => {
       {isLoading && (
         <View style={styles.loadingBanner}>
           <ActivityIndicator size="small" color="#31a86f" />
-          <Text style={styles.loadingText}>{STATUS_TEXT[modelStatus]}</Text>
+          <View style={{flex: 1}}>
+            <Text style={styles.loadingText}>
+              {redownloadState.active
+                ? `Đang tải model... ${redownloadState.percent}%`
+                : STATUS_TEXT[modelStatus] ?? 'Đang khởi động...'}
+            </Text>
+            {redownloadState.active && (
+              <View style={styles.redownloadTrack}>
+                <View
+                  style={[
+                    styles.redownloadFill,
+                    {width: `${redownloadState.percent}%`},
+                  ]}
+                />
+              </View>
+            )}
+          </View>
         </View>
       )}
 
@@ -537,6 +596,24 @@ const ConsultScreen = () => {
         <View style={styles.errorBanner}>
           <Icon name="alert-circle" size={16} color="#e74c3c" />
           <Text style={styles.errorBannerText}>{STATUS_TEXT.error}</Text>
+          {redownloadState.active ? (
+            <View style={styles.redownloadProgress}>
+              <ActivityIndicator size="small" color="#1a7fc1" />
+              <Text style={styles.redownloadPct}>
+                {redownloadState.percent}%
+              </Text>
+            </View>
+          ) : (
+            <TouchableOpacity
+              style={styles.redownloadBtn}
+              onPress={handleRedownload}>
+              <Icon name="refresh-cw" size={12} color="#fff" />
+              <Text style={styles.redownloadBtnTxt}>Tải lại</Text>
+            </TouchableOpacity>
+          )}
+          {redownloadState.error ? (
+            <Text style={styles.redownloadErr}>{redownloadState.error}</Text>
+          ) : null}
         </View>
       )}
 
@@ -751,7 +828,12 @@ const ConsultScreen = () => {
         <View style={[styles.inputBar, {paddingBottom: insets.bottom + 8}]}>
           <View style={styles.inputContainer}>
             <TextInput
-              style={styles.textInput}
+              style={[
+                styles.textInput,
+                Platform.OS === 'ios' && {
+                  alignSelf: 'center',
+                },
+              ]}
               value={input}
               onChangeText={setInput}
               placeholder={
@@ -832,7 +914,19 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(49,168,111,0.15)',
   },
-  loadingText: {flex: 1, fontSize: 13, color: '#216f67', lineHeight: 18},
+  loadingText: {fontSize: 13, color: '#216f67', lineHeight: 18},
+  redownloadTrack: {
+    height: 4,
+    backgroundColor: '#c8e6c9',
+    borderRadius: 2,
+    marginTop: 5,
+    overflow: 'hidden',
+  },
+  redownloadFill: {
+    height: '100%',
+    backgroundColor: '#31a86f',
+    borderRadius: 2,
+  },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -844,6 +938,19 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(231,76,60,0.15)',
   },
   errorBannerText: {flex: 1, fontSize: 13, color: '#e74c3c'},
+  redownloadBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#1a7fc1',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  redownloadBtnTxt: {fontSize: 12, fontWeight: '700', color: '#fff'},
+  redownloadProgress: {flexDirection: 'row', alignItems: 'center', gap: 5},
+  redownloadPct: {fontSize: 12, color: '#1a7fc1', fontWeight: '600'},
+  redownloadErr: {fontSize: 11, color: '#e74c3c', marginTop: 2},
   messageList: {paddingHorizontal: 12, paddingTop: 12},
   messageRow: {flexDirection: 'row', marginBottom: 12, alignItems: 'flex-end'},
   messageRowUser: {justifyContent: 'flex-end'},
@@ -931,7 +1038,6 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 4,
     textAlignVertical: 'top',
-    alignSelf: 'center',
   },
   sendButton: {marginLeft: 8, marginBottom: 2},
   sendButtonDisabled: {opacity: 0.5},

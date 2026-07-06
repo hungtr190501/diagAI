@@ -41,71 +41,16 @@ const IMG = {
   z5: require('../../../asset/Image/TuyenTruyen/z7946418992571_ce23205c3b7efc035e88b0ea7145529f.jpg'),
 };
 
-const VIDEOS = [
-  {
-    id: 'v1',
-    src: require('../../../asset/Video/VideoGiatMinh.mp4'),
-    title: 'Dấu hiệu giật mình chới với',
-    desc: 'Trẻ giật mình đột ngột khi đang ngủ hoặc nghỉ ngơi',
-  },
-  {
-    id: 'v2',
-    src: require('../../../asset/Video/VideoDaoMat.mp4'),
-    title: 'Dấu hiệu đảo mắt, nhìn ngược',
-    desc: 'Mắt trẻ đảo bất thường, nhìn một chỗ hoặc nhìn ngược',
-  },
-  {
-    id: 'v3',
-    src: require('../../../asset/Video/VideoRunChi.mov'),
-    title: 'Dấu hiệu run chi, đi loạng choạng',
-    desc: 'Tay chân run, trẻ mất thăng bằng khi đi',
-  },
+const VIDEO_ASSETS = [
+  require('../../../asset/Video/VideoGiatMinh.mp4'),
+  require('../../../asset/Video/VideoDaoMat.mp4'),
+  require('../../../asset/Video/VideoRunChi.mov'),
 ];
 
-const MILD_SYMPTOMS = [
-  {
-    id: 1,
-    icon: 'thermometer',
-    title: 'Sốt nhẹ, mệt mỏi',
-    desc: 'Trẻ sốt 38–39°C, quấy khóc, mệt mỏi, kém linh hoạt',
-    img: IMG.z1,
-    imgLeft: true,
-  },
-  {
-    id: 2,
-    icon: 'alert-circle',
-    title: 'Phát ban dạng phỏng nước',
-    desc: 'Lòng bàn tay, lòng bàn chân, gối, mông',
-    img: IMG.z2,
-    imgLeft: false,
-  },
-  {
-    id: 3,
-    icon: 'frown',
-    title: 'Loét miệng, đau họng, biếng ăn',
-    desc: 'Trẻ chảy nước miếng, không chịu ăn do đau họng và loét miệng',
-    img: IMG.z3,
-    imgLeft: true,
-  },
-];
-
-const SEVERE_SYMPTOMS = [
-  'Sốt cao liên tục ≥ 39°C, khó hạ, lừ đừ',
-  'Giật mình chới với, hốt hoảng, thất thần',
-  'Run chi, đi loạng choạng, nôn nhiều',
-  'Co giật, khó thở, tím tái',
-  'Da nổi vân tím, mạch nhanh, yếu tay chân',
-];
-
-const INFOGRAPHICS = [
-  {id: 'i1', src: IMG.t1, title: 'Dấu hiệu nhận biết'},
-  {id: 'i2', src: IMG.t5, title: 'Cảnh báo trở nặng'},
-  {id: 'i3', src: IMG.t7, title: 'Tổng quan bệnh'},
-  {id: 'i4', src: IMG.t4, title: '3 Sạch phòng bệnh'},
-  {id: 'i5', src: IMG.t2, title: 'Chủ động phòng bệnh'},
-  {id: 'i6', src: IMG.t6, title: 'Ở sạch & Bàn tay sạch'},
-  {id: 'i7', src: IMG.z4, title: 'Phòng bệnh cộng đồng'},
-  {id: 'i8', src: IMG.z5, title: 'Hướng dẫn vệ sinh'},
+const MILD_SYMPTOM_META = [
+  {id: 1, icon: 'thermometer', img: IMG.z1, imgLeft: true},
+  {id: 2, icon: 'alert-circle', img: IMG.z2, imgLeft: false},
+  {id: 3, icon: 'frown', img: IMG.z3, imgLeft: true},
 ];
 
 // ─────────────────────────────────────────────
@@ -166,7 +111,19 @@ const TuyenTruyenScreen = () => {
   const [infoLB, setInfoLB] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
 
-  const allSymptomImgs = MILD_SYMPTOMS.map(m => m.img);
+  const mildSymptoms = MILD_SYMPTOM_META.map((meta, idx) => ({
+    ...meta,
+    title: t.tuyenTruyen.mildSymptoms[idx].title,
+    desc: t.tuyenTruyen.mildSymptoms[idx].desc,
+  }));
+  const videos = VIDEO_ASSETS.map((src, idx) => ({
+    id: `v${idx + 1}`,
+    src,
+    title: t.tuyenTruyen.videos[idx].title,
+    desc: t.tuyenTruyen.videos[idx].desc,
+  }));
+
+  const allSymptomImgs = mildSymptoms.map(m => m.img);
   const clinicalImgs = [IMG.z1, IMG.z2, IMG.z3, IMG.z4, IMG.z5];
 
   return (
@@ -205,20 +162,17 @@ const TuyenTruyenScreen = () => {
         {/* Intro card */}
         <View style={s.introCard}>
           <Icon name="info" size={18} color="#b41254" />
-          <Text style={s.introTxt}>
-            Bệnh Tay Chân Miệng thường gặp ở trẻ dưới 5 tuổi, lây qua đường tiêu
-            hóa và tiếp xúc trực tiếp. Nhận biết sớm giúp xử lý kịp thời.
-          </Text>
+          <Text style={s.introTxt}>{t.tuyenTruyen.introText}</Text>
         </View>
 
         {/* ── Triệu chứng thường gặp ── */}
         <SectionLabel
           icon="activity"
           color="#b41254"
-          text="Triệu chứng thường gặp"
+          text={t.tuyenTruyen.mildSymptomsLabel}
         />
 
-        {MILD_SYMPTOMS.map((sym, idx) => (
+        {mildSymptoms.map((sym, idx) => (
           <TouchableOpacity
             key={sym.id}
             activeOpacity={0.88}
@@ -261,19 +215,20 @@ const TuyenTruyenScreen = () => {
         {/* Advisory box */}
         <View style={s.advisoryBox}>
           <Icon name="eye" size={22} color="#ffdf97" />
-          <Text style={s.advisoryTxt}>
-            Kiểm tra phát ban ở lòng bàn tay, bàn chân, gối, mông và loét miệng
-            để phát hiện bệnh sớm
-          </Text>
+          <Text style={s.advisoryTxt}>{t.tuyenTruyen.advisoryText}</Text>
         </View>
 
         {/* Video section */}
-        <SectionLabel icon="alert-octagon" color="#c0392b" text="Triệu chứng nguy hiểm cần đưa trẻ đến Cơ sở y tế" />
+        <SectionLabel
+          icon="alert-octagon"
+          color="#c0392b"
+          text={t.tuyenTruyen.dangerSymptomsLabel}
+        />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={s.videoScroll}>
-          {VIDEOS.map(v => (
+          {videos.map(v => (
             <TouchableOpacity
               key={v.id}
               activeOpacity={0.88}
